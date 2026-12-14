@@ -402,18 +402,26 @@ func _conditions_ok(d: Dictionary, placed: Dictionary) -> bool:
 
 
 ## conditions.any_slot：遍历已放卡（可选按 slots 过滤），命中任一分支即匹配。
-## 空声明（三个分支都空）→ 视为「至少放了一张卡」，恒真（便于只做槽位范围判定）。
+## 空声明（三个分支都空）→ 视为「该范围内至少放了一张卡」（只做槽位范围判定）。
+##
+## 🔴 2026-11-27：这一支原先是**注释这么写、实现没有**（三个分支都空时恒 false）。家业管理用它
+##    表达「主管有人了没」——`{"slots": ["主管"]}`。不修的话「仅主管」「仅护卫」两个提示档只能
+##    靠 placed_count 判数量，空手开局（一张卡都没放）时 `护卫/货物 max 0` 照样成立，
+##    于是初始文案被顶成「接下来只要有人相护就能出发了」（用户 2026-11-27 报障）。
 func _any_slot_ok(spec: Dictionary, placed: Dictionary) -> bool:
 	var slot_filter: Array = spec.get("slots", [])
 	var names: Array = spec.get("names", [])
 	var tags: Array = spec.get("tags", [])
 	var lack: Array = spec.get("lack_tags", [])
+	var any_branch: bool = names.is_empty() and tags.is_empty() and lack.is_empty()
 	for sn in placed:
 		if not slot_filter.is_empty() and not _has_tag(slot_filter, String(sn)):
 			continue
 		var card: CardData = placed[sn]
 		if card == null:
 			continue
+		if any_branch:
+			return true
 		if not names.is_empty():
 			for n in names:
 				if card.id == String(n) or card.display_name == String(n):

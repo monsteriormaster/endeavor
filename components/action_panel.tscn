@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://csmr6f73qkopk"]
+[gd_scene format=3 uid="uid://csmr6f73qkopk"]
 
 [ext_resource type="Script" uid="uid://dxrmvxyv3ji4l" path="res://components/action_panel.gd" id="1_ap"]
 

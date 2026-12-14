@@ -35,6 +35,12 @@ const ALL_BOOKS_TAG := "书肆读尽"
 const BOOKSHOP_CLOSED_TAG := "书店关闭"
 ## 白桦书肆剧情文件（闭店剧情「书店关闭」与调查剧情「银之匙」都在这里）。
 const BOOKSHOP_PLOT := "res://resoures/plot/rite/书店.json"
+## 购书成功时老板的两句絮语，随机二选一（2026-11-27 用户定稿）。
+## 只换语气，不承载信息 —— 花掉多少、买了哪本、研读加成仍由末尾那行机械结算给出。
+const BOOKSHOP_FLAVORS := [
+	"别太爱惜他，没有人阅读的书是没有价值的。",
+	"整理收录了许多荒诞怪异的东西，也许不曾阅读是一种幸运。譬如一种名为数学的可怕存在，会让你能看清每一个字却无法分辨其完整的句子。",
+]
 const GRID_COLS := 4                        # 九宫格列数（上四 / 下四）
 const SLOT_W := 90.0                        # 卡槽宽（与 DropZone 一致）
 const SLOT_H := 159.0                       # 卡槽高（与 DropZone 一致，与 card.png 367:648 比例贴合）
@@ -123,15 +129,14 @@ var _flow_failed := false  # 全流程是否以 fail_harvest 结局（供 succes
 ## 放进槽里的消耗品必须原样回手牌，否则等于凭空没收（2026-10-24 修：放在上面的卡关窗后消失）。
 var _executed := false
 
-## D-ATTRACT-HOLD（2026-10-24）：吸附（auto_attract / 回合实例上槽）的卡，若玩家手牌里
-## 恰好有**同 id** 的卡，暂时从卡牌区摘下 —— 槽里一张、手牌再亮一张 = 视觉上凭空两份，
-## 且玩家还能把手牌这张拖去别的槽凑出第二份。摘下的卡在关窗/销毁时**无条件**归还：
-## 槽里那张是池卡（关闭即蒸发、被消耗也是消耗池卡），手牌这张是玩家自己的财产，两不相干。
-var _attract_held: Array[CardData] = []
-var _attract_held_returned := false
 ## D-ATTRACT-LOCK（2026-10-24）：被吸附占用的槽名集合。卡槽实例每次 _refresh 都会重建，
 ## 锁状态必须记在弹窗这层、按槽名回填（否则刷新一次锁就丢了）。槽空出（被买走/消耗）时擦除。
 var _locked_slots: Dictionary = {}
+## D-FIELD-OCCUPY（2026-11-27）：吸附不再「把手牌里同 id 的卡摘走再塞回来」——那条路会在
+## 「摘走的那几秒」里让 `add_to_hand`/追随入队再发一张（于是手牌一张、槽里一张），归还时又被
+## 不可堆叠吸收掉。现在改为**同 id 只占一处**：手牌里有就直接挪进槽（不是复制），没有才用引擎
+## 副本；占用登记进 TriggerManager._field_occupied，槽里的卡在关窗/销毁时释放。
+## 旧字段 `_attract_held` / `_attract_held_returned` 已删除。
 
 # 拖拽移动状态
 var _dragging := false
@@ -417,7 +422,6 @@ func _rebuild_slots(display: Dictionary) -> void:
 	var slots: Dictionary = display.get("slots", {})
 	var positions: Array = display.get("slot_positions", [])
 	var slot_names: Array = slots.keys()
-	var attracted_ids: Array = []  # D-DOC23：本次重建已吸附的卡 id（跨槽去重）
 	for i in slot_names.size():
 		var slot_name = slot_names[i]
 		var cfg: Dictionary = slots[slot_name]
@@ -452,7 +456,6 @@ func _rebuild_slots(display: Dictionary) -> void:
 				var inst_card: CardData = CardRegistry.get_card(inst_id)
 				if inst_card != null and inst.set_card(inst_card):
 					_placed[String(slot_name)] = inst_card
-					_hold_hand_copy_of(inst_card)
 					_locked_slots[String(slot_name)] = true   # D-ATTRACT-LOCK
 					inst.set_locked(true)
 				else:
@@ -467,53 +470,11 @@ func _rebuild_slots(display: Dictionary) -> void:
 			# 关窗时玩家自己的卡会被当成注入卡一样蒸发。
 			inst.set_from_hand(bool(_slot_from_hand.get(String(slot_name), false)))
 			inst.set_locked(bool(_locked_slots.get(String(slot_name), false)))   # D-ATTRACT-LOCK 回填
-		# D-DOC7（2026-08-24）：auto_fill —— 固定 NPC 自动入槽。
-		# 程序化 set_card（绕过拖放，但仍过 accept/forbid 校验）。
-		# 🔴 2026-10-16（方案 B 同批）：改走 `hand_card_for_id`（按 id 取**实时源**：主角 /
-		#    `Player.npc` 条目现场造卡），查不到才回落注册表静态卡。原实现直接吃
-		#    `CardRegistry.get_card` 的**共享静态实例** ⇒ auto_fill "Hero" 拿到的是预设卡：
-		#    名字是模板名（不是玩家取的名字）、属性是预设值，与 `Player.npc` 真值两套。
-		var auto_fill_v: Variant = cfg.get("auto_fill", null)
-		if auto_fill_v is String and auto_fill_v != "" and not _placed.has(String(slot_name)):
-			var auto_card: CardData = EffectProcessor.hand_card_for_id(String(auto_fill_v))
-			if auto_card != null:
-				if inst.set_card(auto_card):
-					_placed[String(slot_name)] = auto_card
-					_hold_hand_copy_of(auto_card)   # D-ATTRACT-HOLD：auto_fill 同口径——手牌同 id 暂时摘走（全场只能有一张）
-					_locked_slots[String(slot_name)] = true   # D-ATTRACT-LOCK：auto_fill 固定 NPC 同口径锁死
-					inst.set_locked(true)
-			else:
-				push_warning("TriggerPopup: auto_fill NPC '%s' 未在实时源/注册表中找到" % String(auto_fill_v))
-		# —— 槽位自动上卡（D-DOC24，非实例管理的槽）——
-		# auto_attract 现场吸附——字符串 = 按 tag（D-DOC13 越狱支援）/ 对象 {class, exclude_sold}
-		# = 按物品 class（D-DOC23 商品池）。抽取走 Player.make_rng **确定性**（同局同天恒定、
-		# 读档重来同结果，反 SL）；跨槽去重 + 排除本回合已消耗。
+		# —— 槽位自动上卡（D-DOC7 auto_fill / D-DOC13+DOC23 auto_attract）——
+		# 2026-11-27 起两条路并进同一个入口 `_fill_slot`：先看场上有没有这张卡、有没有被占，
+		# 没被占用才吸进槽并登记占用；手牌里本来就有那张时**直接挪进来**（不再复制、不再摘走）。
 		if not instance_managed and not _placed.has(String(slot_name)):
-			var spec: Dictionary = TriggerLoader.attract_spec(cfg)
-			if not spec.is_empty() and not _slot_attract_locked(String(slot_name)):
-				var exclude: Array = attracted_ids.duplicate()
-				# D-UNIQ（2026-10-24）：已放在其他槽的卡不参与抽取——「同一张卡只出现一份」
-				# 的跨槽去重，从吸附卡之间扩展到吸附 vs 玩家已放卡。
-				for p_sn in _placed:
-					var p_card: CardData = _placed[p_sn]
-					if p_card != null and not (p_card.id in exclude):
-						exclude.append(p_card.id)
-				if bool(spec.get("exclude_sold", false)):
-					exclude.append_array(TriggerManager.consumed_ids(_trigger_id))
-				var attracted: CardData = _attract_card(
-					String(spec.get("tag", "")),
-					String(cfg.get("accept", "")),
-					spec.get("classes", []),
-					exclude,
-					"attract:%s:%s" % [_trigger_id, String(slot_name)]
-				)
-				if attracted != null:
-					if inst.set_card(attracted):
-						_placed[String(slot_name)] = attracted
-						attracted_ids.append(attracted.id)
-						_hold_hand_copy_of(attracted)
-						_locked_slots[String(slot_name)] = true   # D-ATTRACT-LOCK
-						inst.set_locked(true)
+			_fill_slot(String(slot_name), cfg, inst)
 		_slots.append(inst)
 	# 设计约定：第9卡槽（右列、上下两排正中）与「上4 / 下4」（pos 4 / 8，同处右列）互斥。
 	# 注意只与 4/8 冲突，而非与 1-8 全体冲突——杂货店的 [1,2,3,5,6,7,9] 是合法布局
@@ -525,14 +486,17 @@ func _rebuild_slots(display: Dictionary) -> void:
 			used_positions[p] = true
 	if used_positions.has(9) and (used_positions.has(4) or used_positions.has(8)):
 		push_warning("TriggerPopup: 第9卡槽与 上4/下4 同时出现（设计约定互斥），请检查该 display 的 slot_positions")
-	# 清掉新 display 没有的槽位的已放卡
+	# 清掉新 display 没有的槽位的已放卡。
+	# ⚠️ 玩家自己的卡（或占用期间被判给玩家的卡）**必须先还手牌**：早先这里直接 erase，
+	#    切一次 display 就把拖进那个槽的卡静默吞掉（2026-11-27 一并修）。
 	var to_remove: Array = []
 	for sn in _placed.keys():
 		if not slots.has(sn):
 			to_remove.append(sn)
 	for sn in to_remove:
-		_placed.erase(sn)
-		_locked_slots.erase(sn)
+		_drop_placed_slot(String(sn))
+	# 卡槽内容已定 → 把「本弹窗占着哪些 id」同步进全局占用表（差集释放 + 新增登记）。
+	_sync_field_occupancy()
 
 
 ## 子类钩子（D-DOC23 神秘杂货店）：该槽位本次会话禁止再吸附。
@@ -549,6 +513,179 @@ func _attract_card(tag: String, accept: String, classes: Array = [], exclude_ids
 		seed_key: String = "") -> CardData:
 	var key := seed_key if seed_key != "" else "attract:%s" % _trigger_id
 	return TriggerLoader.attract_card(tag, accept, classes, exclude_ids, key)
+
+
+# ============================================================
+#  吸附 / 自动上卡（2026-11-27 重做，D-FIELD-OCCUPY）
+# ============================================================
+## 本弹窗在「场上占用表」里的身份。用实例 id：连开两个弹窗、切场景重建都不会串号。
+func _field_owner() -> String:
+	return "trigger_popup:%d" % get_instance_id()
+
+
+## 把「本弹窗当前占着哪些卡 id」同步进 TriggerManager 的占用表（幂等）。
+## 每次卡槽重建收尾、槽内容被就地改动（消耗/清空/迁移）之后都要调：
+##   上一轮占着、这一轮已经不在槽里 → 释放；这一轮在槽里 → 登记。
+func _sync_field_occupancy() -> void:
+	var owner := _field_owner()
+	var keep: Dictionary = {}
+	for sn in _placed:
+		var c: CardData = _placed[sn]
+		if c != null and String(c.id) != "":
+			keep[String(c.id)] = true
+	for cid in TriggerManager.field_ids_of(owner):
+		if not keep.has(cid):
+			TriggerManager.release_field_card(cid, owner)
+	for cid in keep:
+		TriggerManager.occupy_field_card(String(cid), owner)
+
+
+## 槽位自动上卡（auto_fill 固定 NPC / auto_attract 按 tag 或 class 吸附）的**唯一入口**。
+##
+## 用户口径（2026-11-27）：「先检查场上是否有吸附卡，该吸附卡是否被占用，不被占用则吸附到
+## 对应卡槽并占用，通过其他方式可以获得被吸附的卡。」落到实现是四步：
+##   ① **算候选**：auto_fill = 那一个固定 id；auto_attract = 按 tag / class 建池，再剔除
+##      本弹窗其它槽已放的 id、本回合已消耗的 id、以及**被别的弹窗槽占用**的 id；
+##   ② **先看场上**：候选里若有「已经在手牌、且没被占用」的那张卡 → 就用玩家自己那张
+##      （直接 `remove_card` 挪进槽，**不是复制**）。所以「手牌一张 + 吸附槽一张」从结构上不存在；
+##   ③ 手牌没有 → 池里按确定性 RNG 抽一张引擎副本（关窗即蒸发，玩家本来就没有这张卡）；
+##   ④ 上槽即登记占用 + 锁槽（D-ATTRACT-LOCK 语义不变：槽里这张玩家拖不动，只能通过别的方式获得）。
+##
+## 返回 true = 已填入。
+func _fill_slot(slot_name: String, cfg: Dictionary, inst: CardSlot) -> bool:
+	var accept := String(cfg.get("accept", ""))
+	var spec: Dictionary = TriggerLoader.attract_spec(cfg)
+	var fill_v: Variant = cfg.get("auto_fill", null)
+	var fixed_id: String = String(fill_v) if (fill_v is String and String(fill_v) != "") else ""
+	if fixed_id == "" and spec.is_empty():
+		return false
+
+	var engine: CardData = null
+	if fixed_id != "":
+		# 固定 NPC（D-DOC7）：同一个 id 已经被**别的**槽占着 → 这张卡不能有第二份。
+		if TriggerManager.is_field_card_occupied(fixed_id, _field_owner()):
+			return false
+		# 本弹窗别的槽已经放着这个 id（玩家手动拖进去的）→ 也不补。
+		# 占用表是按 card_id 记的，同 owner 占两次不算「被别人占」，这里得单独挡一下，
+		# 否则同一个露易丝会同时出现在两个槽里（D-UNIQ 只在拖入回调里生效，管不到吸附这条路）。
+		for p_sn in _placed:
+			var p_card: CardData = _placed[p_sn]
+			if p_card != null and String(p_card.id) == fixed_id:
+				return false
+		# 🔴 2026-10-16（方案 B）：走 `hand_card_for_id`（按 id 取**实时源**：主角 / `Player.npc`
+		#    条目现场造卡），不要直接吃 `CardRegistry.get_card` 的共享静态实例 —— 那样 auto_fill
+		#    "Hero" 会把预设卡（模板名/预设属性）钉进槽里，与 Player.npc 真值两套。
+		engine = EffectProcessor.hand_card_for_id(fixed_id)
+		if engine == null:
+			push_warning("TriggerPopup: auto_fill NPC '%s' 未在实时源/注册表中找到" % fixed_id)
+			return false
+	else:
+		if _slot_attract_locked(slot_name):
+			return false   # 子类禁用吸附槽（神秘杂货店已售罄等）
+		var exclude: Array = []
+		# 跨槽去重：本弹窗其它槽已经放着的卡不参与抽取（同一张卡只出现一份）
+		for p_sn in _placed:
+			var p_card: CardData = _placed[p_sn]
+			if p_card != null and not (String(p_card.id) in exclude):
+				exclude.append(String(p_card.id))
+		if bool(spec.get("exclude_sold", false)):
+			exclude.append_array(TriggerManager.consumed_ids(_trigger_id))
+		# 被别的弹窗/槽占用的 id 同样出局（这条是「该吸附卡是否被占用」的落点）
+		for c in TriggerLoader.build_attract_pool(
+				String(spec.get("tag", "")), accept, spec.get("classes", [])):
+			if c == null:
+				continue
+			var cid := String(c.id)
+			if TriggerManager.is_field_card_occupied(cid, _field_owner()) and not (cid in exclude):
+				exclude.append(cid)
+		engine = _attract_hand_first(spec, accept, exclude,
+				"attract:%s:%s" % [_trigger_id, slot_name])
+		if engine == null:
+			return false
+
+	# 手牌里已有同 id 的那张 → 直接挪进槽（这张算玩家的，关窗照常回手牌）
+	var hand_card: CardData = _take_hand_copy(String(engine.id))
+	var card: CardData = hand_card if hand_card != null else engine
+	if not inst.set_card(card):
+		if hand_card != null:
+			_return_to_hand([hand_card])   # 放不进槽 → 原样还回去，别静默吞掉
+		return false
+	_placed[slot_name] = card
+	_slot_from_hand[slot_name] = hand_card != null
+	_locked_slots[slot_name] = true
+	inst.set_from_hand(hand_card != null)
+	inst.set_locked(true)
+	TriggerManager.occupy_field_card(String(card.id), _field_owner())
+	return true
+
+
+## 抽取目标：**手牌优先**（同 id 已在手就用玩家自己那张，顺序按手牌，玩家可控），
+## 手牌没有才走确定性 RNG 从池里抽。两条路都受 `exclude` 约束。
+func _attract_hand_first(spec: Dictionary, accept: String, exclude: Array,
+		seed_key: String) -> CardData:
+	var pool: Array = TriggerLoader.build_attract_pool(
+			String(spec.get("tag", "")), accept, spec.get("classes", []))
+	var pool_ids: Array = []
+	for c in pool:
+		if c == null:
+			continue
+		var cid := String(c.id)
+		if cid in exclude or cid in pool_ids:
+			continue
+		pool_ids.append(cid)
+	var ca: CardArea = TriggerManager.get_card_area()
+	if ca != null and not pool_ids.is_empty():
+		for c in ca.get_cards():
+			if c == null:
+				continue
+			var cid := String(c.id)
+			if not (cid in pool_ids):
+				continue
+			if TriggerManager.is_field_card_occupied(cid, _field_owner()):
+				continue
+			return c
+	return _attract_card(String(spec.get("tag", "")), accept, spec.get("classes", []),
+			exclude, seed_key)
+
+
+## 从手牌里取一张同 id 的卡（取到即从卡牌区移除 = 占用）。取不到 → null。
+## 没有卡牌区（纯逻辑探针）时改走账本：先摘账本条目，再按 id 重建实例。
+func _take_hand_copy(card_id: String) -> CardData:
+	if card_id == "":
+		return null
+	var ca: CardArea = TriggerManager.get_card_area()
+	if ca != null:
+		for c in ca.get_cards():
+			if c != null and String(c.id) == card_id:
+				if ca.remove_card(c):
+					return c
+		return null
+	if Player.remove_hand_card(card_id):
+		return EffectProcessor.hand_card_for_id(card_id)
+	return null
+
+
+## 卡槽里那张卡「算不算玩家的」（关窗时要还回手牌）。
+## 两条判据：① 拖进来/吸附时从手牌挪进来的；② 占用期间剧情把它判给了玩家（claim_field_card）。
+func _slot_card_is_owned(slot_name: String, card: CardData) -> bool:
+	if card == null:
+		return false
+	if bool(_slot_from_hand.get(slot_name, false)):
+		return true
+	return TriggerManager.is_field_card_claimed(String(card.id))
+
+
+## 把某个槽从 `_placed` 里摘掉（display 切换后该槽不存在了）。
+## 玩家自己的卡 / 已被判给玩家的卡 → 先还手牌，绝不像旧实现那样直接 erase（那会吞卡）。
+func _drop_placed_slot(slot_name: String) -> void:
+	var c: CardData = _placed.get(slot_name, null)
+	var owned := _slot_card_is_owned(slot_name, c)
+	_placed.erase(slot_name)
+	_slot_from_hand.erase(slot_name)
+	_locked_slots.erase(slot_name)
+	if owned and c != null:
+		TriggerManager.clear_field_claim(String(c.id))
+		_return_to_hand([c])
 
 
 ## 把 Player.npc 条目映射回一张角色卡（薄封装 → TriggerLoader.npc_entry_to_card）。
@@ -679,13 +816,18 @@ func purge_cards(cids: Array) -> void:
 		s.set_card(null)          # 静默：清 _current 与溯源，不触发 card_changed
 		_placed.erase(s.slot_name)
 		_slot_from_hand.erase(s.slot_name)
+		_locked_slots.erase(s.slot_name)
+		TriggerManager.clear_field_claim(String(c.id))
+	# 卡已被抹掉 → 占用一并释放（孩子卡彻底消失，不该再挡着同 id 的东西）。
+	_sync_field_occupancy()
 
 
 ## 本次该归还手牌的卡：**来源 = 卡牌区**的那些（且非消耗品）。
 ##
-## D-HAND2（2026-10-14）归还判据，两条同时成立才有资格回手牌：
-##   ① 该卡来自卡牌区（该槽的溯源标记为 true）——排除 auto_fill / auto_attract /
-##      回合实例这些「玩家手上从来没有」的引擎注入卡（送学的理性/感性/知觉正是这类）；
+## D-HAND2（2026-10-14）归还判据：
+##   ① 该卡来自卡牌区（该槽的溯源标记为 true），或**占用期间剧情把它判给了玩家**
+##      （`TriggerManager.is_field_card_claimed`，2026-11-27 新增）——后者是「吸附上槽的
+##      引擎副本被剧情正式授予」的唯一归路，否则那张卡会随弹窗一起蒸发；
 ##   ② 未被本次流程「占用」——异步流程执行后由 `_commit_action` 接管，本函数不会被调用到。
 func _returnable_cards() -> Array[CardData]:
 	var out: Array[CardData] = []
@@ -696,8 +838,10 @@ func _returnable_cards() -> Array[CardData]:
 		var c: CardData = s.get_card()
 		if c == null or out.has(c):
 			continue
-		if not s.did_come_from_hand():
-			continue  # auto_fill / auto_attract / 回合实例：不还，玩家本来就没有
+		# auto_fill / auto_attract / 回合实例：玩家本来就没有 → 不还。
+		# 例外：占用期间被剧情判给玩家的，那张就是玩家的了（「通过其他方式可以获得被吸附的卡」）。
+		if not s.did_come_from_hand() and not TriggerManager.is_field_card_claimed(String(c.id)):
+			continue
 		# 消耗品不回流（卡牌系统 §10.4）——但只在**执行后**成立：同步流程在快照时刻
 		# `_consume_placed_consumables` 已把它从槽里摘掉，这条过滤只是双保险；异步流程
 		# 走 `_commit_action` 占用模型（`_returned` 已置位，本函数不会被调到）。
@@ -726,8 +870,8 @@ func _return_cards() -> void:
 	# 归还落点由弹窗自己现找（见 `_return_to_hand`）：**不能**指望开弹窗那一刻连好的
 	# 那个 CardArea —— 它可能已经被切场景销毁了，对着僵尸发信号 = 玩家的卡静默消失。
 	_return_to_hand(arr)
-	# D-ATTRACT-HOLD：吸附时暂时摘走的手牌卡一并归还（与槽卡归还互不干扰）。
-	_return_attract_held()
+	# 卡已离开槽位 → 释放占用（连带清掉「算玩家的」标记）。
+	TriggerManager.release_field_owner(_field_owner())
 	cards_returned.emit(arr)
 
 
@@ -749,78 +893,29 @@ func _return_to_hand(arr: Array[CardData]) -> void:
 			Player.add_hand_card(c)
 
 
-## D-ATTRACT-HOLD：某卡被吸附上槽后，把玩家手牌里的**同 id** 卡暂时摘下（幂等）。
-## 手牌区不在场（纯逻辑探针）→ 静默跳过；摘不到（手牌本来就没有）→ 什么都不做。
-func _hold_hand_copy_of(attracted: CardData) -> void:
-	if attracted == null:
-		return
-	for held in _attract_held:
-		if held.id == attracted.id:
-			return  # 这个 id 已经摘过一份了
-	var ca: CardArea = TriggerManager.get_card_area()
-	if ca == null:
-		return
-	for c in ca.get_cards():
-		if c != null and c.id == attracted.id:
-			if ca.remove_card(c):
-				_attract_held.append(c)
-			return
-
-
 ## 当前「仍在玩家名下、但暂时寄放在本弹窗」的卡（2026-10-24，存档补全用）。
 ##
-## 两类：
-##   ① 槽里那些来自手牌的卡 —— 拖进槽时就已从账本摘掉，关窗才会归还；
-##   ② 吸附时被 D-ATTRACT-HOLD 摘走的手牌卡 —— 关窗/销毁才会归还。
-## 只读，不改任何状态；判据复用 `_returnable_cards()`，所以消耗品 / 引擎注入卡天然被排除
-## （`_attract_held` 里存的全是玩家自己的手牌卡，直接并进来）。
+## 槽里的卡在「进槽那一刻」就已从账本摘掉（槽里的卡不算手上），若存档只写账本，玩家一读档
+## 它们就蒸发 —— 所以这里把「来自手牌 / 占用期间被判给玩家」的那些并进去。
+## 只读，不改任何运行时状态；判据全在 `_returnable_cards()`，消耗品与纯引擎副本天然被排除。
 ##
-## 给 `SaveLoader.data_get()` 用：不并的话，玩家在这些卡「寄放」期间存档，读档后它们就没了
-## —— 弹窗状态不持久化，而账本里已经没有它们。
+## 给 `SaveLoader.data_get()` 用。
 func hand_cards_on_hold() -> Array[CardData]:
-	var out: Array[CardData] = _returnable_cards()
-	for c in _attract_held:
-		if c is CardData and not out.has(c):
-			out.append(c)
-	return out
-
-
-## D-ATTRACT-HOLD：归还所有因吸附被暂时摘走的手牌卡（幂等）。## 无条件归还 —— 即使流程已执行：槽里那张是池卡，手牌这张是玩家自己的。
-## 撞车兜底（2026-10-24）：流程中玩家可能**买到了与自己被摘手牌同 id 的卡**（杂货店货恰
-## 好是玩家持有的物品）——买到的已在手，这份归还时 `add_card` 会因不可堆叠被拒；两份同 id
-## 本就放不下，这份就地吸收（玩家仍持有一份，不亏数据），绝不静默丢失。
-func _return_attract_held() -> void:
-	if _attract_held_returned:
-		return
-	_attract_held_returned = true
-	if _attract_held.is_empty():
-		return
-	var arr: Array[CardData] = []
-	for c in _attract_held:
-		if c is CardData:
-			arr.append(c)
-	_attract_held.clear()
-	var ca: CardArea = TriggerManager.get_card_area()
-	if ca != null:
-		for c in arr:
-			if not ca.add_card(c):
-				print("[TriggerPopup] D-ATTRACT-HOLD 归还撞车（手牌已有同 id 且不可堆叠），吸收：%s" % c.id)
-		return
-	for c in arr:
-		if c is CardData:
-			Player.add_hand_card(c)
+	return _returnable_cards()
 
 
 ## D-HAND2：弹窗未经 `close()` 就被销毁（典型 = 切场景时被 OverlayRoot 清理）——
 ## 这时也不能让玩家自己拖进来的卡凭空蒸发。规则与 `close()` 完全一致：
 ## 未占用（没走过 `_commit_action`，那时 `_returned` 已被置位，此处会跳过）
-## + 来自卡牌区 → 归还。`_frozen` 未提交也算未占用，一并归还。
+## + 来自卡牌区（或占用期间被判给玩家）→ 归还。`_frozen` 未提交也算未占用，一并归还。
+##
+## 2026-11-27：旧的 `_return_attract_held` 销毁兜底随 D-ATTRACT-HOLD 一起删除 ——
+## 现在吸附卡本身就是玩家的那张（进槽即算「来自手牌」），走同一条归还即可。
 func _exit_tree() -> void:
 	if not _returned:
 		_return_to_hand(_returnable_cards())
-	# D-ATTRACT-HOLD：销毁兜底 —— 异步提交（_commit_action，_returned 已置位、上面的
-	# 归还被跳过）也必须把吸附时摘走的手牌卡还回去。
-	_return_attract_held()
+	# 销毁兜底：不管哪条路离场，占用都要释放，否则那张卡会一直被占用表挡在手牌外面。
+	TriggerManager.release_field_owner(_field_owner())
 	_returned = true
 	_slot_from_hand.clear()
 
@@ -844,6 +939,8 @@ func _consume_placed_consumables() -> void:
 				s.set_locked(false)
 				s.set_card(null)
 		print("[TriggerPopup] 消耗道具卡 %s（槽 %s）" % [c.display_name if c != null else "?", sn])
+	# 消耗掉的卡已经不在场上了 → 释放占用（否则同 id 的东西再也发不进手牌）。
+	_sync_field_occupancy()
 
 
 ## 计算本次结算的 v 值。
@@ -2139,13 +2236,14 @@ func _compute_bookshop_result(_display: Dictionary) -> Dictionary:
 	var gain: int = int(book.get("after_read", {}).get("attrs", {}).get("int", 0))
 	var card: CardData = CardData.from_book(book_id, book)
 	var name: String = String(book.get("name", book_id))
-	var lead: String
-	if int_val <= 5:
-		lead = "买到书了"
-	else:
-		lead = "我与老板意气相投，老板几乎是把书送我的"
-	var text: String = "%s——你花掉 %d，购入《%s》，研读后智力 +%d。" % [
-		lead, cost, name, gain]
+	# 老板的絮语随机二选一。掷骰走 make_rng（种子含 campaign_seed + 当天 + 买主/书号）：
+	# 同一笔买卖反复看结果不变（反 SL），换一天换一本才换一句。
+	var flavor_seed := "bookshop_flavor:%s" % _trigger_id
+	var flavor_salt := "%d|%s|%s" % [Player.time, book_id, (buyer.id if buyer != null else "")]
+	var flavor: String = BOOKSHOP_FLAVORS[
+		Player.make_rng(flavor_seed, flavor_salt).randi() % BOOKSHOP_FLAVORS.size()]
+	var text: String = "%s\n\n购入《%s》，花掉 %d。研读后智力 +%d。" % [
+		flavor, name, cost, gain]
 	var effect: Dictionary = {"money": -cost, "stuff": ["book:%s" % book_id]}
 	return {"effect": effect, "text": text, "plot": "", "book_card": card, "book_id": book_id}
 

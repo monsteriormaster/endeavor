@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://ca2iw4ov6jw4d" path="res://components/main_ui.tscn" id="3_brvut"]
 [ext_resource type="Texture2D" uid="uid://dvvkvicnc6xj6" path="res://art/backgrounds_gentle/城市地图_无建筑.png" id="bg_tex"]
 [ext_resource type="Script" uid="uid://hts62uaxuchr" path="res://components/map_sketch.gd" id="sk_sketch"]
-[ext_resource type="Script" path="res://components/day_tint.gd" id="tint_day"]
+[ext_resource type="Script" uid="uid://dpv3rl1hmsv58" path="res://components/day_tint.gd" id="tint_day"]
 
 [node name="Main" type="Node2D" unique_id=1878218908]
 script = ExtResource("1_itxqv")
@@ -32,7 +32,7 @@ script = ExtResource("sk_sketch")
 
 [node name="FirstCity" parent="." unique_id=505383923 instance=ExtResource("2_wp4xf")]
 
-[node name="DayTint" type="ColorRect" parent="."]
+[node name="DayTint" type="ColorRect" parent="." unique_id=1291679255]
 z_index = 1
 anchors_preset = 15
 anchor_right = 1.0

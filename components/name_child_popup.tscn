@@ -1,6 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://cnntij45ut2mk"]
 
-[ext_resource type="Script" path="res://components/name_child_popup.gd" id="1_ncp"]
+[ext_resource type="Script" uid="uid://cet2ng15iv4qv" path="res://components/name_child_popup.gd" id="1_ncp"]
 
 [sub_resource type="StyleBoxFlat" id="SB_paper"]
 bg_color = Color(0.898039, 0.847059, 0.756863, 1)
@@ -38,7 +38,7 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[node name="NameChildPopup" type="Control"]
+[node name="NameChildPopup" type="Control" unique_id=1197391714]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,24 +48,23 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_ncp")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=2040114081]
+custom_minimum_size = Vector2(440, 280)
 layout_mode = 0
-anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-grow_horizontal = 2
-grow_vertical = 2
 offset_left = -220.0
 offset_top = -140.0
 offset_right = 220.0
 offset_bottom = 140.0
-custom_minimum_size = Vector2(440, 280)
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("SB_paper")
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1709732770]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -77,30 +76,30 @@ theme_override_constants/margin_top = 26
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 26
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=1046487777]
 layout_mode = 2
 theme_override_constants/separation = 22
 
-[node name="Label" type="Label" parent="Panel/Margin/VBox"]
+[node name="Label" type="Label" parent="Panel/Margin/VBox" unique_id=1186346054]
 layout_mode = 2
-horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.219608, 0.168627, 0.117647, 1)
 theme_override_font_sizes/font_size = 22
 text = "为孩子取个名字"
+horizontal_alignment = 1
 
-[node name="LineEdit" type="LineEdit" parent="Panel/Margin/VBox"]
+[node name="LineEdit" type="LineEdit" parent="Panel/Margin/VBox" unique_id=423671032]
 layout_mode = 2
-theme_override_styles/normal = SubResource("SB_field")
-theme_override_styles/focus = SubResource("SB_field_focus")
 theme_override_colors/font_color = Color(0.152941, 0.113725, 0.0705882, 1)
 theme_override_colors/caret_color = Color(0.152941, 0.113725, 0.0705882, 1)
 theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("SB_field")
+theme_override_styles/focus = SubResource("SB_field_focus")
 placeholder_text = "伊莱克"
 
-[node name="ConfirmButton" type="Button" parent="Panel/Margin/VBox"]
+[node name="ConfirmButton" type="Button" parent="Panel/Margin/VBox" unique_id=1941673889]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.168627, 0.12549, 0.0784314, 1)
-theme_override_colors/font_hover_color = Color(0.113725, 0.0862745, 0.0509804, 1)
 theme_override_colors/font_pressed_color = Color(0.976471, 0.945098, 0.878431, 1)
+theme_override_colors/font_hover_color = Color(0.113725, 0.0862745, 0.0509804, 1)
 theme_override_font_sizes/font_size = 18
 text = "确认"

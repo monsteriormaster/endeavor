@@ -1,8 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c8l35sf8p2rhd"]
 
-[ext_resource type="Script" path="res://components/card_chip.gd" id="1_cc"]
+[ext_resource type="Script" uid="uid://bc7vh3cxygmm1" path="res://components/card_chip.gd" id="1_cc"]
 
-[node name="CardChip" type="Panel"]
-layout_mode = 2
+[node name="CardChip" type="Panel" unique_id=1915121191]
 mouse_filter = 1
 script = ExtResource("1_cc")

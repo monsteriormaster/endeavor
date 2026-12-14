@@ -133,6 +133,9 @@ func _resolve_grocery() -> void:
 		else:
 			# 清单卡还在手牌（stuff 轨道触发）：同步移除，避免「stuff 已失去、卡还在手」
 			_remove_hand_card_by_id(LIST_ITEM)
+	# 货卡已下架、清单卡已消耗 → 这两类 id 不该再占着场上位置（否则同 id 的卡发不进手牌，
+	# 且本店关窗前的占用会一直挂到 release_field_owner）。确认态禁止 _refresh，所以在这里显式同步一次。
+	_sync_field_occupancy()
 	# 确认态（2026-09-10 用户需求）：正文整体替换为结算文本，右下角唯一可点按钮变「确定」
 	_enter_confirm_state("\n".join(lines))
 	_finish_flow()

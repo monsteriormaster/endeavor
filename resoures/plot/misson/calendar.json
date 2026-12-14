@@ -1,0 +1,14 @@
+{
+	"_note": "时点事件表（2026-11-27）。TriggerManager 在每个回合边界检查一遍：到了 day 及以后、require_tags 全持有、done_tag 还没有 → 直接播 plot。判据全在玩家状态里，所以读档、关游戏、拖过天数都能自己补上（迟一天，不丢）。剧情键要在 dialogue_registry.json 登记；done_tag 建议落在剧情第一句，中途退出去也不会第二天重播。",
+	"events": [
+		{
+			"id": "丹尼斯的到访",
+			"day": 6,
+			"plot": "丹尼斯的到访",
+			"require_tags": [
+				"家业教导完成"
+			],
+			"done_tag": "丹尼斯到访"
+		}
+	]
+}

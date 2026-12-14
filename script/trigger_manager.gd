@@ -38,9 +38,11 @@ var _flow_tags: Dictionary = {}
 ## 场景就没了，_flow_tags 会丢。空串=无换图。
 var _pending_goto_scene: String = ""
 
-## D-DOC10（2026-08-24）：延迟事件队列。effect.delayed_event 登记 {days:N, plot:"键名"}，
-## 在 N 天后的 day_changed 触发时播放该剧情。结构：[{fire_day:int, plot_key:String}]。
-var _delayed_events: Array = []
+## D-DOC10（2026-08-24）：延迟事件队列。effect.delayed_event 登记 {days:N} 或 {day:N}，
+## 到期（含当天已过）的 day_changed 播该剧情。
+## 2026-11-27：队列从 `_delayed_events`（纯内存）搬到 `Player.pending_events`（随档持久化）。
+## 原实现读档即丢 —— 「第 6 天丹尼斯到访」这种时点事件，玩家中途存读一次就再也没有了，
+## 且日志里一个字都没有。结构：[{fire_day:int, plot_key:String}]。
 
 # ============================================================
 #  D-DOC24（2026-09-13）：触发器初始化（回合边界唯一入口）
@@ -102,7 +104,8 @@ func get_active_trigger_popup() -> TriggerPopup:
 ##
 ## 给 `SaveLoader.data_get()` 用：这些卡在拖进槽的那一刻就被 `remove_hand_card` 从账本摘掉了
 ## （槽里的卡不算手上），若存档只写账本，玩家一读档它们就蒸发。**只读**，不改变任何运行时状态。
-## 判据全在弹窗侧（`TriggerPopup.hand_cards_on_hold`）：来自手牌 + 非消耗/未消耗 + 吸附时被摘走的。
+## 判据全在弹窗侧（`TriggerPopup.hand_cards_on_hold`）：来自手牌 + 非消耗/未消耗 +
+## 占用期间被剧情判给玩家的（`claim_field_card`，2026-11-27 起吸附卡也走这条）。
 func pending_hand_cards() -> Array[CardData]:
 	var out: Array[CardData] = []
 	if _active_popup == null or not is_instance_valid(_active_popup):
@@ -110,6 +113,91 @@ func pending_hand_cards() -> Array[CardData]:
 	if _active_popup.has_method("hand_cards_on_hold"):
 		out = _active_popup.hand_cards_on_hold()
 	return out
+
+
+# ============================================================
+#  场上占用表（2026-11-27 吸附重做，D-FIELD-OCCUPY）
+# ============================================================
+## 一张卡「正躺在某个触发器卡槽里」就算**被占用**。占用表只服务一条铁律：
+## 同一个 id 同一时刻只能存在于**一处** —— 要么在槽里，要么在手上，绝不会两处都有。
+##
+## 为什么要有它（2026-11-27 用户报障「同时出现在手牌和吸附槽中」）：旧实现靠
+## `TriggerPopup._attract_held` 把「手牌里同 id 的那张」临时摘走、关窗再塞回去。摘走的那几秒里，
+## 任何 `add_to_hand` / 追随入队（`_sync_follower_card`）都只查 `Player.hand_has` —— 看见「手上
+## 没有这张卡」就再发一张，于是同一个人**手牌一张、吸附槽一张**；关窗归还时又因不可堆叠被
+## 当成「撞车」吸收掉，一进一出正好把玩家的卡吞了。露易丝线的涂鸦（`auto_fill: Louise`）就是这么坏的。
+##
+## 调用约定：写入口只有 TriggerPopup（进槽/重建收尾登记、离槽/关窗/销毁释放），
+## 其它系统只读；「剧情要给这张卡、而它正占在槽里」走 `claim_field_card`。
+var _field_occupied: Dictionary = {}   # card_id -> owner（"trigger_popup:<实例id>"）
+## card_id -> true：占用期间剧情把这张卡判给了玩家 → 槽主人关窗时按**玩家卡**归还。
+var _field_claimed: Dictionary = {}
+
+
+## 登记占用。同一 id 已被**别的** owner 占着 → 返回 false（调用方应换一张，别硬塞）。
+func occupy_field_card(card_id: String, owner: String) -> bool:
+	if card_id == "" or owner == "":
+		return false
+	var cur := String(_field_occupied.get(card_id, ""))
+	if cur != "" and cur != owner:
+		return false
+	_field_occupied[card_id] = owner
+	return true
+
+
+## 该 id 是否被占用。`except_owner` 非空时 = 「被**别人**占用」才算（弹窗自查用）。
+func is_field_card_occupied(card_id: String, except_owner: String = "") -> bool:
+	var o := String(_field_occupied.get(card_id, ""))
+	if o == "":
+		return false
+	return o != except_owner
+
+
+## 释放某 owner 对一张卡的占用（幂等；连带清掉「算玩家的」标记）。
+func release_field_card(card_id: String, owner: String) -> void:
+	if String(_field_occupied.get(card_id, "")) != owner:
+		return
+	_field_occupied.erase(card_id)
+	_field_claimed.erase(card_id)
+
+
+## 释放某 owner 的全部占用（弹窗关闭 / 被切场景销毁时调用）。
+func release_field_owner(owner: String) -> void:
+	if _field_occupied.is_empty():
+		return
+	for cid in _field_occupied.keys():
+		if String(_field_occupied[cid]) == owner:
+			_field_occupied.erase(cid)
+			_field_claimed.erase(cid)
+
+
+## 某 owner 当前占用的全部 id（弹窗做差集：上一轮占用 − 本轮已放 = 该释放的）。
+func field_ids_of(owner: String) -> Array[String]:
+	var out: Array[String] = []
+	for cid in _field_occupied:
+		if String(_field_occupied[cid]) == owner:
+			out.append(String(cid))
+	return out
+
+
+## 剧情/效果要把这张卡给玩家，但它正占在某个槽里 → 记「算玩家的」并返回 true。
+## 返回 false = 它不在场上，调用方照常发一张到手牌。
+## 语义 = 用户口径「通过其他方式可以获得被吸附的卡」：槽里那张就是玩家的了，关窗回手牌。
+func claim_field_card(card_id: String) -> bool:
+	if card_id == "" or not is_field_card_occupied(card_id):
+		return false
+	_field_claimed[card_id] = true
+	return true
+
+
+## 这张卡是否在占用期间被判给了玩家（槽主人关窗时要按玩家卡归还，不能当注入卡丢掉）。
+func is_field_card_claimed(card_id: String) -> bool:
+	return bool(_field_claimed.get(card_id, false))
+
+
+## 清掉「算玩家的」标记（卡被消耗 / 已归还之后调用）。
+func clear_field_claim(card_id: String) -> void:
+	_field_claimed.erase(card_id)
 
 
 
@@ -347,39 +435,133 @@ func apply_effect(effect: Dictionary, placed: Dictionary = {}) -> void:
 	var goto_v: Variant = ctx.get("goto_scene", null)
 	if goto_v is String and goto_v != "":
 		_pending_goto_scene = String(goto_v)
-	# D-DOC10：延迟事件登记（不入 Player，仅入队列等 day_changed 触发）
+	# D-DOC10：延迟事件登记（入 Player.pending_events，等 day_changed 触发）
 	var de_v: Variant = effect.get("delayed_event", null)
 	if de_v is Dictionary:
 		var de: Dictionary = de_v
 		register_delayed_event(int(de.get("days", 1)), String(de.get("plot", "")))
 
 
-## D-DOC10（2026-10-11 扩展）：登记一条延迟事件。
+## D-DOC10（2026-10-11 扩展）：登记一条延迟事件（相对当天）。
 ## 唯一入口——触发器 effect（apply_effect）与**剧情 effect**（EffectProcessor.apply）都走这里，
 ## 保证 fire_day = 当天 + days 只有一份实现（孩子线「这几天」的 3 回合倒计时走的是剧情侧）。
-## plot_key 为空则忽略；键名须登记在 resoures/plot/dialogue_registry.json 才会真正播出来。
+## plot_key 为空则忽略；键名须登记在 resoures/plot/dialogue_registry.json。
+## ⚠️ 固定回合的时点事件（「第 6 回合丹尼斯到访」）不要用这个 —— 用 calendar.json，
+##    那边按「天数 + tag」判定，读档/错过后能自己补上。
 func register_delayed_event(days: int, plot_key: String) -> void:
 	if plot_key == "":
 		return
-	_delayed_events.append({"fire_day": Player.time + days, "plot_key": plot_key})
+	Player.pending_events.append({"fire_day": Player.time + days, "plot_key": plot_key})
 	print("[TriggerManager] 登记延迟事件：第%d天播 '%s'" % [Player.time + days, plot_key])
 
 
-## D-DOC10：day_changed 回调——到期事件触发 plot_requested 播放。
+## D-DOC10：day_changed 回调——到期事件触发播放。
 ## D-DOC24：同时是「回合边界」→ 先推进触发器回合（清已消耗 + 重建回合实例），再处理延迟事件。
+## 2026-11-27：再往后是 calendar.json 的固定回合时点事件。
 func _on_day_changed(day: int) -> void:
 	advance_turn()
-	var remaining: Array = []
-	for ev in _delayed_events:
-		if int(ev["fire_day"]) <= day:
-			plot_requested.emit(String(ev["plot_key"]))
-			print("[TriggerManager] 延迟事件触发：第%d天播 '%s'" % [day, String(ev["plot_key"])])
-		else:
-			remaining.append(ev)
-	_delayed_events = remaining
+	_fire_due_events(day)
+	_check_calendar(day)
 	# D-GRAD1：毕业结局判定放在延迟事件之后 —— 同一天既有倒计时剧情又有毕业时，
 	# 先播倒计时（它会把 is_dialogue_exist 占住），毕业队列随后被 dialogue_finished 接上。
 	_check_graduation()
+
+
+## ── 时点事件表（2026-11-27）──
+## 「第 6 回合丹尼斯到访」这类写死在剧本时间表上的事件，不放延迟队列：
+## 队列是相对当天的（fire_day = 登记日 + N），登记点一漂、档一读，事件就跟着丢。
+## 这里改成**每回合按条件复查**：天数到了 + require_tags 齐 + done_tag 还没落 → 播。
+## 全部判据都在玩家状态里，所以读档、退出重进、拖过几天都能自己补上（最多迟一天）。
+##
+## 表：resoures/plot/misson/calendar.json
+##   {"id","day","plot"(dialogue_registry 键),"require_tags":[],"done_tag"}
+## done_tag 建议落在剧情第一句 —— 中途退出去，第二天不会再重播一整场。
+const CALENDAR_PATH := "res://resoures/plot/misson/calendar.json"
+var _calendar: Array = []
+var _calendar_ready := false
+
+
+## 读时点事件表（惰性 + 缓存；缺文件 / 坏格式 → 空表，不影响其它流程）。
+func _load_calendar() -> void:
+	if _calendar_ready:
+		return
+	_calendar_ready = true
+	var file := FileAccess.open(CALENDAR_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("TriggerManager: 读不到时点事件表 %s" % CALENDAR_PATH)
+		return
+	var data: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not (data is Dictionary):
+		push_warning("TriggerManager: 时点事件表格式不对（顶层应为对象）")
+		return
+	var evs: Variant = (data as Dictionary).get("events", [])
+	if evs is Array:
+		_calendar = evs
+
+
+## 逐条复查时点事件；一回合最多起播一段（与延迟事件同一节奏，避免同日两段剧情打架）。
+func _check_calendar(day: int) -> void:
+	_load_calendar()
+	if _calendar.is_empty():
+		return
+	for ev in _calendar:
+		if not (ev is Dictionary):
+			continue
+		var e: Dictionary = ev
+		var at: int = int(e.get("day", 0))
+		if at <= 0 or day < at:
+			continue
+		var done_tag: String = String(e.get("done_tag", ""))
+		if done_tag != "" and Player.player_has_tags([done_tag], 1):
+			continue
+		var req: Variant = e.get("require_tags", [])
+		if req is Array and not (req as Array).is_empty() \
+				and not Player.player_has_tags(req as Array, 1):
+			continue
+		var key: String = String(e.get("plot", ""))
+		if key == "":
+			continue
+		if not PlotImporter.can_play(key):
+			push_warning("TriggerManager: 时点事件 '%s' 的剧情键 '%s' 不可播，跳过" % [
+				String(e.get("id", "")), key])
+			continue
+		if Player.is_dialogue_exist:
+			return  # 明天再来一次
+		PlotImporter.play_by_key(key)
+		print("[TriggerManager] 时点事件：第%d天播 '%s'" % [day, key])
+		return
+
+
+## 到期事件逐条尝试起播。**播放失败不清队**（留到下一回合再试），三类结果：
+##   ① fire_day > 今天 → 留队；
+##   ② 剧情键不可播（未登记 / 文件缺失 / 段落为空）→ 丢弃 + warning，别天天重试；
+##   ③ 此刻有别的剧情在播（add_plot 会拒）→ 留队，下回合补播。
+## ②③ 分开处理是「宁可晚一天，也不要静默消失」的落点。
+func _fire_due_events(day: int) -> void:
+	if Player.pending_events.is_empty():
+		return
+	var remaining: Array = []
+	for ev in Player.pending_events:
+		if not (ev is Dictionary):
+			continue
+		var e: Dictionary = ev
+		var fire_day: int = int(e.get("fire_day", 0))
+		var key: String = String(e.get("plot_key", ""))
+		if fire_day > day:
+			remaining.append(e)
+			continue
+		if key == "":
+			continue
+		if not PlotImporter.can_play(key):
+			push_warning("TriggerManager: 延迟事件 '%s' 不可播（未登记 / 文件缺失），丢弃" % key)
+			continue
+		if Player.is_dialogue_exist:
+			remaining.append(e)
+			continue
+		PlotImporter.play_by_key(key)
+		print("[TriggerManager] 延迟事件触发：第%d天播 '%s'" % [day, key])
+	Player.pending_events = remaining
 
 
 # ============================================================

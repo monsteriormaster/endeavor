@@ -228,13 +228,7 @@
 			"is_option":false,
 			"next": -1,
 			"effect":{
-				"tags":["教程完成"],
-				"enqueue_talk": {
-					"Sicourge": {
-						"path": "res://resoures/plot/misson/与管家交流群死前.json",
-						"name": "与管家交流群死前"
-					}
-				}
+				"tags":["教程完成"]
 			}
 		}
 	},

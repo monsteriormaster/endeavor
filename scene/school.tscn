@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://ce64xox4mks17"]
 
 [ext_resource type="PackedScene" uid="uid://ca2iw4ov6jw4d" path="res://components/main_ui.tscn" id="1_mainui"]
-[ext_resource type="PackedScene" path="res://map/school.tscn" id="2_map"]
+[ext_resource type="PackedScene" uid="uid://bshgsexwwtjrw" path="res://map/school.tscn" id="2_map"]
 [ext_resource type="Texture2D" uid="uid://dcmn56r03jxyu" path="res://art/backgrounds_gentle/学校.png" id="bg_tex"]
-[ext_resource type="Script" path="res://components/map_sketch.gd" id="sk_sketch"]
+[ext_resource type="Script" uid="uid://hts62uaxuchr" path="res://components/map_sketch.gd" id="sk_sketch"]
 
 [node name="School" type="Node2D" unique_id=260212808]
 
@@ -19,13 +19,12 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("bg_tex")
 
-[node name="Sketch" type="Control" parent="background"]
-anchors_preset = 15
+[node name="Sketch" type="Control" parent="background" unique_id=2033858521]
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 script = ExtResource("sk_sketch")
 
 [node name="Main_ui" parent="." unique_id=592931504 instance=ExtResource("1_mainui")]

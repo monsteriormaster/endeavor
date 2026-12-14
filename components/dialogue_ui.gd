@@ -636,6 +636,21 @@ func _close_self() -> void:
 		queue_free()
 
 
+## 实例被销毁（切场景 / OverlayRoot 清覆盖层 / 被强杀）→ 必须把「对话进行中」的全局标记清掉。
+##
+## 🔴 为什么（2026-11-27 用户报障「新手教程点家业时护卫没有出现」）：这个标记是
+##    `Player.is_dialogue_exist`，而 `PlotImporter.add_plot` 在它为 true 时会**静默丢弃整段剧情**
+##    （只 push_warning，玩家侧就是「点了没反应」）。旧实现只在「正常播完（index==-1）」与
+##    「空剧情」两处清，**实例被切场景销毁的那条路一个字都不写** —— 标记从此永久为 true，
+##    之后任何剧情都打不开：新手教程点家业本该播的「第一天最后的教导」（`Guard` 护卫卡正是
+##    那一段的 effect 发的）整段不播，护卫卡自然就没有。而且没有任何面向玩家的报错。
+func _exit_tree() -> void:
+	if Player.is_dialogue_exist:
+		Player.is_dialogue_exist = false
+		# 锚点跟着清：这段剧情已经没了，留着只会让读档去续播一段不存在的位置。
+		Player.plot = {}
+
+
 func clear_options() -> void:
 	for child in option_box.get_children():
 		child.queue_free()

@@ -48,6 +48,13 @@ extends Node2D
 @onready var _exit_spot: Node = $HomeMap/Exit
 
 var _estate_original: Callable
+## 教程那段「第一天最后的教导」还没播成（被别的剧情占着对话）→ 等下一段剧情结束时补播。
+## 🔴 为什么要有它（2026-11-27 用户报障「点家业时护卫没有出现」）：这段剧情是教程唯一的
+##    「发护卫卡 + 落家业教导完成 + 落教程完成」的地方。它要是不播，玩家手上永远没有护卫，
+##    家业管理打不开、教程也收不了尾 —— 而旧代码对「没播成」这件事**一声不响**。
+const BEGINNING_PLOT := "res://resoures/plot/misson/beginning.json"
+const ESTATE_TUTORIAL_PLOT := "第一天最后的教导"
+var _pending_estate_plot := false
 
 
 func _ready() -> void:
@@ -63,11 +70,26 @@ func _ready() -> void:
 
 
 ## 家业管理：教程进行中且尚未教导 → 播「第一天最后的教导」；否则正常打开触发器。
+##
+## 这段剧情**只能播一次**：它的 effect 落「家业教导完成」+「教程完成」，并给玩家 `Guard`（护卫卡）。
+## 播不成（另一段剧情正占着对话）→ 记下待播，等那段剧情结束后补 —— 绝不静默丢掉，
+## 否则玩家永远拿不到护卫卡（2026-11-27 用户报障）。
 func _on_estate_pressed() -> void:
 	if TutorialManager.is_active() and not Player.player_has_tags(["家业教导完成"]):
-		PlotImporter.add_plot("res://resoures/plot/misson/beginning.json", "第一天最后的教导")
+		_pending_estate_plot = true
+		_try_play_estate_plot()
 	else:
 		_estate_original.call()
+
+
+## 尝试起播教程收尾那段；起不来就留在待播位，由 `dialogue_finished` 再试。
+func _try_play_estate_plot() -> void:
+	if not _pending_estate_plot:
+		return
+	if PlotImporter.add_plot(BEGINNING_PLOT, ESTATE_TUTORIAL_PLOT):
+		_pending_estate_plot = false
+		return
+	push_warning("[home] 家业教导剧情被占用（已有剧情在播），等它结束后重试")
 
 
 func _on_dialogue_finished() -> void:
@@ -76,6 +98,8 @@ func _on_dialogue_finished() -> void:
 	if Player.player_has_tags([TutorialManager.TUTORIAL_DONE_TAG]):
 		TutorialManager.complete_tutorial(TutorialManager.SEQ_OPENING)
 	_refresh_scene_gates()
+	# 之前被占着没播成的教程收尾剧情，现在补上。
+	_try_play_estate_plot()
 
 
 ## 重算所有「tag → 显隐 / 可用性」的落点（场景自身的门控在这里统一结算）。

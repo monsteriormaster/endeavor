@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dtst8rcr54ri6"]
 
-[ext_resource type="Script" path="res://components/read_book_trigger_popup.gd" id="1_readbook"]
-[ext_resource type="PackedScene" path="res://components/trigger_popup.tscn" id="2_base"]
+[ext_resource type="Script" uid="uid://dh8dr7ubhecgt" path="res://components/read_book_trigger_popup.gd" id="1_readbook"]
+[ext_resource type="PackedScene" uid="uid://dvedkkh6b5mm3" path="res://components/trigger_popup.tscn" id="2_base"]
 
-[node name="ReadBookTriggerPopup" instance=ExtResource("2_base")]
+[node name="ReadBookTriggerPopup" unique_id=2054354912 instance=ExtResource("2_base")]
 script = ExtResource("1_readbook")

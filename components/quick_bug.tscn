@@ -1,7 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dm5vjrabmbpf7"]
 
-[ext_resource type="Script" path="res://components/quick_bug.gd" id="1_qb"]
+[ext_resource type="Script" uid="uid://bwljguh4jodlv" path="res://components/quick_bug.gd" id="1_qb"]
 
-[node name="QuickBug" type="PanelContainer"]
+[node name="QuickBug" type="PanelContainer" unique_id=457627414]
 custom_minimum_size = Vector2(640, 0)
 script = ExtResource("1_qb")

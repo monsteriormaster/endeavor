@@ -1,6 +1,6 @@
-[gd_resource type="StyleBoxTexture" load_steps=2 format=3]
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://ccyaf4qcl80pd"]
 
-[ext_resource type="Texture2D" path="res://art/ui/achievement/tag_plate.png" id="1_tag"]
+[ext_resource type="Texture2D" uid="uid://cqeimltlly6ya" path="res://art/ui/achievement/tag_plate.png" id="1_tag"]
 
 [resource]
 content_margin_left = 0.0

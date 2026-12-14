@@ -3,10 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://ca2iw4ov6jw4d" path="res://components/main_ui.tscn" id="1_mainui"]
 [ext_resource type="PackedScene" uid="uid://cbxeto13xsdq1" path="res://components/scene_spot.tscn" id="2_spot"]
 
-[node name="Church" type="Node2D"]
+[node name="Church" type="Node2D" unique_id=616803305]
 
-[node name="Main_ui" parent="." instance=ExtResource("1_mainui")]
+[node name="Main_ui" parent="." unique_id=1074941472 instance=ExtResource("1_mainui")]
 
-[node name="Exit" parent="." instance=ExtResource("2_spot")]
+[node name="Exit" parent="." unique_id=944247919 instance=ExtResource("2_spot")]
 spot_name = "返回_主城"
 ordinary = Vector2(1700, 860)

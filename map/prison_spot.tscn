@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cbxeto13xsdq1" path="res://components/scene_spot.tscn" id="1_iw5kc"]
 [ext_resource type="PackedScene" uid="uid://bydeed2mwdvwu" path="res://components/character.tscn" id="2_char"]
-[ext_resource type="PackedScene" path="res://components/trigger_spot.tscn" id="3_trig"]
+[ext_resource type="PackedScene" uid="uid://djqn2vsdxni86" path="res://components/trigger_spot.tscn" id="3_trig"]
 
 [node name="PrisonSpot" type="Node2D" unique_id=710979619]
 

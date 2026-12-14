@@ -1,0 +1,70 @@
+{
+	"丹尼斯的到访": {
+		"0th": {
+			"name": "",
+			"text": "清晨，门铃响了。",
+			"effect": {
+				"tags": [
+					"丹尼斯到访"
+				]
+			},
+			"is_option": false,
+			"next": 1
+		},
+		"1th": {
+			"name": "管家 司库奇",
+			"text": "少主人，门外是丹尼斯老爷。",
+			"is_option": false,
+			"next": 2
+		},
+		"2th": {
+			"name": "丹尼斯",
+			"text": "我亲爱的堂弟，家里发生了这样的事，真让人沮丧。",
+			"is_option": false,
+			"nexts": [
+				{
+					"condition": {
+						"description": "露易丝随行时替你说了一句话",
+						"npc": {
+							"Louise": {
+								"tags": [
+									"追随"
+								]
+							}
+						}
+					},
+					"next": 3
+				},
+				{
+					"next": 4
+				}
+			]
+		},
+		"3th": {
+			"name": "露易丝",
+			"text": "至少现在，我还陪在{player_name}身边。",
+			"is_option": false,
+			"next": 4
+		},
+		"4th": {
+			"name": "丹尼斯",
+			"text": "如果有需要就来找我吧。我相信你能继承祖辈的遗志，让家族重新发扬光大。",
+			"is_option": false,
+			"next": 5
+		},
+		"5th": {
+			"name": "",
+			"text": "他没多留，也没等回话。马车在门口调了个头，走了。",
+			"effect": {
+				"enqueue_talk": {
+					"Sicourge": {
+						"path": "res://resoures/plot/misson/与管家交流群死前.json",
+						"name": "与管家交流群死前"
+					}
+				}
+			},
+			"is_option": false,
+			"next": -1
+		}
+	}
+}

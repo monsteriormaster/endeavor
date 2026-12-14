@@ -99,6 +99,7 @@ static func apply(effect: Dictionary, context: Dictionary = {}) -> bool:
 	# 旧实现只在触发器 effect 里处理（trigger_manager.apply_effect），剧情 effect 走不到那条路；
 	# 这里补剧情侧入口，落点与触发器侧同一函数（fire_day = 当天 + days），不产生第二套口径。
 	# 键名须登记在 resoures/plot/dialogue_registry.json，否则到期只会 push_warning 跳过。
+	# 固定回合的时点事件走 resoures/plot/misson/calendar.json，不在这里。
 	var de_v: Variant = effect.get("delayed_event", null)
 	if de_v is Dictionary:
 		TriggerManager.register_delayed_event(
@@ -842,6 +843,13 @@ static func _apply_add_to_hand(ids: Array) -> void:
 	var ca: CardArea = TriggerManager.get_card_area()
 	for cid in ids:
 		var cid_s := String(cid)
+		# 🔴 2026-11-27（D-FIELD-OCCUPY）：这张卡正占在某个触发器卡槽里 → **不再发第二张到手牌**。
+		# 旧实现在这里照发，于是同一个人「槽里一张 + 手上一张」；关窗归还时又因不可堆叠被吸收，
+		# 一进一出把玩家的卡吞掉（露易丝线涂鸦/涂鸦大作战实测）。
+		# `claim_field_card` 记一笔「这张算玩家的」：槽主人关窗时按玩家卡归还 —— 剧情这一手不算白给，
+		# 只是把「获得」推迟到卡离开槽位那一刻（用户口径：通过其他方式可以获得被吸附的卡）。
+		if TriggerManager.claim_field_card(cid_s):
+			continue
 		var card := hand_card_for_id(cid_s)
 		if card == null:
 			continue
@@ -863,10 +871,15 @@ static func _apply_add_to_hand(ids: Array) -> void:
 ## ⚠️ 已在手牌就什么都不做：否则「同一条 effect 重播 / 读档续播」会把卡加两遍。
 ## ⚠️ 本函数**只在授予入队 tag 的那一次调用**，不做全局扫描 —— 扫 `Player.npc` 会把「正躺在
 ##    触发器卡槽里」的同伴复活回手牌（D-HAND2 踩过同一个坑）。
+## 🔴 2026-11-27：`Player.hand_has` 只看得见**手牌账本**，看不见「正占在某个触发器卡槽里」的那张。
+##    旧实现因此在「恰好开着弹窗、她又正好吸附在槽里」时再发一张（手牌 + 槽里各一份）。
+##    现在先问占用表：在场上就记「算玩家的」，槽主人关窗时归还，不再造第二份。
 static func _sync_follower_card(npc_key: String) -> void:
 	if npc_key == "" or npc_key == "Hero":
 		return
 	if Player.hand_has(npc_key):
+		return
+	if TriggerManager.claim_field_card(npc_key):
 		return
 	_apply_add_to_hand([npc_key])
 

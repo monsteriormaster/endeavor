@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bog8qqjnjkj6a"]
 
 [ext_resource type="PackedScene" uid="uid://cbxeto13xsdq1" path="res://components/scene_spot.tscn" id="1_exit"]
-[ext_resource type="PackedScene" path="res://components/trigger_spot.tscn" id="2_trig"]
+[ext_resource type="PackedScene" uid="uid://djqn2vsdxni86" path="res://components/trigger_spot.tscn" id="2_trig"]
 
 [node name="ShoppingArea" type="Node2D" unique_id=214704200]
 
@@ -63,7 +63,6 @@ offset_right = 740.0
 offset_bottom = 590.0
 trigger_id = "群死凶器的调查"
 label_text = "凶器调查"
-position = Vector2(620.0, 470.0)
 
 [node name="investigate_bookshop" parent="Control/Node" unique_id=577597449 instance=ExtResource("2_trig")]
 offset_left = 190.0
@@ -97,7 +96,7 @@ offset_bottom = 670.0
 trigger_id = "涂鸦大作战"
 label_text = "涂鸦大作战"
 
-[node name="tavern" parent="Control/Node" instance=ExtResource("2_trig")]
+[node name="tavern" parent="Control/Node" unique_id=471070823 instance=ExtResource("2_trig")]
 offset_left = 700.0
 offset_top = 640.0
 offset_right = 820.0
@@ -105,7 +104,7 @@ offset_bottom = 760.0
 trigger_id = "酒馆打工"
 label_text = "酒馆打工"
 
-[node name="tavern_meet" parent="Control/Node" instance=ExtResource("2_trig")]
+[node name="tavern_meet" parent="Control/Node" unique_id=1383913688 instance=ExtResource("2_trig")]
 offset_left = 960.0
 offset_top = 400.0
 offset_right = 1080.0

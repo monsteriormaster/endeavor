@@ -133,7 +133,7 @@
 
   "法拉叶_恋爱进线_love6": {
 	"0th": { "name": "{player_name}", "text": "和我谈恋爱吧。", "is_option": false, "next": 1 },
-	"1th": { "name": "法拉叶", "text": "{player_name}，我不想进精神病院也不想被烧死，为庄园找个女主人吧。", "effect": { "npc": { "法拉叶": { "tags": ["被玩家的心意动摇"] } }, "tags": ["表白成功"] }, "is_option": false, "next": -1 }
+	"1th": { "name": "法拉叶", "text": "{player_name}，我不想进精神病院也不想被烧死，为庄园找个女主人吧。", "effect": { "npc": { "法拉叶": { "tags": ["被玩家的心意动摇"] } }, "tags": ["表白成功", "被玩家的心意动摇"] }, "is_option": false, "next": -1 }
   },
 
   "动摇时与法拉叶约会": {
@@ -147,7 +147,7 @@
 	"2th": { "name": "法拉叶", "text": "你做了这些。我其实很少来这里。你喜欢就好。", "is_option": false, "next": 3 },
 	"3th": { "name": "", "text": "法拉叶有些手足无措，虽然是在自己的地盘，但是很显然他非常紧张，坐在床边，离你远远的。", "is_option": false, "next": 4 },
 	"4th": { "name": "{player_name}", "text": "我先去洗澡了。", "is_option": false, "next": 5 },
-	"5th": { "name": "", "text": "你与法拉叶在小窝里度过一个美好的下午。什么话也不说，只是一点一点坐得更近了些。", "effect": { "npc_num_tag_add": { "法拉叶": { "love": 1 } } }, "is_option": false, "next": -1 }
+	"5th": { "name": "", "text": "你与法拉叶在小窝里度过一个美好的下午。什么话也不说，只是一点一点坐得更近了些。", "effect": { "npc_num_tag_add": { "法拉叶": { "love": 1 } }, "npc": { "法拉叶": { "tags": ["恋爱"] } }, "tags": ["恋爱"], "enqueue_talk": { "法拉叶": { "path": "res://resoures/characters/falayee.json", "name": "恋爱_公园邀约" } } }, "is_option": false, "next": -1 }
   },
 
   "恋爱_再次约会": {
@@ -155,14 +155,14 @@
 	"1th": { "name": "法拉叶", "text": "我没有和别人那么浪漫过……我是不是……啊……我可能把这一切搞砸了。", "is_option": false, "next": 2 },
 	"2th": { "name": "", "text": "你抱住法拉叶，把他按在床上。", "is_option": false, "next": 3 },
 	"3th": { "name": "{player_name}", "text": "很浪漫啊。我学艺术的知道，一会儿你浪点，我慢点就好。", "is_option": false, "next": 4 },
-	"4th": { "name": "", "text": "虽然法拉叶在恋爱上是白痴，但是做爱上是大师。你体验到了绵长的、悠久强烈的快感。", "effect": { "npc": { "法拉叶": { "tags": ["恋爱"] } } }, "is_option": false, "next": -1 }
+	"4th": { "name": "", "text": "虽然法拉叶在恋爱上是白痴，但是做爱上是大师。你体验到了绵长的、悠久强烈的快感。", "effect": { "npc": { "法拉叶": { "tags": ["恋爱"] } }, "tags": ["恋爱"] }, "is_option": false, "next": -1 }
   },
 
   "恋爱_公园邀约": {
 	"0th": { "name": "", "text": "法拉叶神神秘秘地凑到你面前。", "is_option": false, "next": 1 },
 	"1th": { "name": "法拉叶", "text": "今天有空吗？一起去公园吗？", "is_option": false, "next": 2 },
 	"2th": { "name": "{player_name}", "text": "虽然浪漫的体验很棒，但是在旁人的见证下太浪漫的话，我们可能会进局子。", "is_option": false, "next": 3 },
-	"3th": { "name": "法拉叶", "text": "在监狱里确实没那么快活，但是如果我们在同一个牢房……和我去一趟吧。", "is_option": false, "next": -1 }
+	"3th": { "name": "法拉叶", "text": "在监狱里确实没那么快活，但是如果我们在同一个牢房……和我去一趟吧。", "effect": { "tags": ["公园之约"] }, "is_option": false, "next": -1 }
   },
 
   "恋爱_公园约会": {
@@ -171,6 +171,6 @@
 	"2th": { "name": "", "text": "法拉叶从亭子石桌下拿出了一个木盒子。", "is_option": false, "next": 3 },
 	"3th": { "name": "法拉叶", "text": "这是我自己做的。虽然也可以用来割东西，但是你还是把他当成饰品吧。", "effect": { "equipment": ["精心磨制的小刀"] }, "is_option": false, "next": 4 },
 	"4th": { "name": "{player_name}", "text": "好突然啊，我还没有为你准备什么礼物。", "is_option": false, "next": 5 },
-	"5th": { "name": "法拉叶", "text": "你就是我最想要的礼物。", "is_option": false, "next": -1 }
+	"5th": { "name": "法拉叶", "text": "你就是我最想要的礼物。", "effect": { "tags": ["公园约会"] }, "is_option": false, "next": -1 }
   }
 }

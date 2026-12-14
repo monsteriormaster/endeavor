@@ -94,6 +94,8 @@ const PERSISTENT_FIELDS := {
 	#    结局播到一半存档/读档，靠这两个字段把队列接回去（TriggerManager._on_dialogue_finished）。
 	"graduation_stage": "",
 	"graduation_queue": [],
+	# —— 延迟事件队列（2026-11-27）：[{fire_day, plot_key}]，过天播剧情，随档持久化 ——
+	"pending_events": [],
 	# —— 叙事 ——
 	"development": {},
 	"npc": {},

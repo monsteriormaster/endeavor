@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cqxkpsyks6kyy"]
 
 [ext_resource type="PackedScene" uid="uid://cbxeto13xsdq1" path="res://components/scene_spot.tscn" id="1_spot"]
-[ext_resource type="PackedScene" path="res://components/trigger_spot.tscn" id="2_trig"]
+[ext_resource type="PackedScene" uid="uid://djqn2vsdxni86" path="res://components/trigger_spot.tscn" id="2_trig"]
 
-[node name="OrphanageMap" type="Node2D"]
+[node name="OrphanageMap" type="Node2D" unique_id=1225195451]
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." unique_id=119505447]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 22.0
@@ -14,9 +14,9 @@ offset_right = 1898.0
 offset_bottom = 970.0
 mouse_filter = 2
 
-[node name="Node" type="Node" parent="Control"]
+[node name="Node" type="Node" parent="Control" unique_id=1523610308]
 
-[node name="adopt_child" parent="Control/Node" instance=ExtResource("2_trig")]
+[node name="adopt_child" parent="Control/Node" unique_id=251472081 instance=ExtResource("2_trig")]
 offset_left = 1040.0
 offset_top = 620.0
 offset_right = 1160.0
@@ -24,7 +24,7 @@ offset_bottom = 740.0
 trigger_id = "收养孩子"
 label_text = "收养"
 
-[node name="return_child" parent="Control/Node" instance=ExtResource("2_trig")]
+[node name="return_child" parent="Control/Node" unique_id=460009584 instance=ExtResource("2_trig")]
 offset_left = 1330.0
 offset_top = 590.0
 offset_right = 1450.0
@@ -32,7 +32,7 @@ offset_bottom = 710.0
 trigger_id = "归还孩子"
 label_text = "送回"
 
-[node name="Exit" parent="Control/Node" instance=ExtResource("1_spot")]
+[node name="Exit" parent="Control/Node" unique_id=244554028 instance=ExtResource("1_spot")]
 spot_name = "返回_主城"
 max_size = Vector2(180, 180)
 ordinary = Vector2(1700, 610)

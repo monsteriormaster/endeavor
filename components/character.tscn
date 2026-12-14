@@ -1,24 +1,22 @@
-[gd_scene load_steps=2 format=3 uid="uid://bydeed2mwdvwu"]
+[gd_scene format=3 uid="uid://bydeed2mwdvwu"]
 
 [ext_resource type="Script" uid="uid://dysrh6hbrud35" path="res://components/character.gd" id="1_88t6f"]
 
-[node name="Character" type="Button"]
-offset_left = 0.0
-offset_top = 0.0
+[node name="Character" type="Button" unique_id=1807069894]
 offset_right = 200.0
 offset_bottom = 353.333
 mouse_default_cursor_shape = 2
-text = ""
 script = ExtResource("1_88t6f")
 
-[node name="TooltipPanel" type="PanelContainer" parent="."]
+[node name="TooltipPanel" type="PanelContainer" parent="." unique_id=1880016318]
 visible = false
+layout_mode = 0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="TooltipPanel"]
-mouse_filter = 2
+[node name="Label" type="Label" parent="TooltipPanel" unique_id=1464491947]
+layout_mode = 2
 text = "Tooltip"
 
-[connection signal="pressed" from="." to="." method="_on_pressed"]
 [connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
 [connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]
+[connection signal="pressed" from="." to="." method="_on_pressed"]

@@ -330,6 +330,11 @@ static func _hand_id_of(card: CardData) -> String:
 @export var graduation_stage := ""
 @export var graduation_queue: Array = []
 
+## 延迟事件队列（原为 TriggerManager 的内存变量，2026-11-27 改为持久化）：
+## [{fire_day:int, plot_key:String}]。登记入口唯一 = TriggerManager.register_delayed_event。
+## 为什么必须随档存：中途存读档会让「第 N 天播某剧情」整场消失，玩家看不到任何报错。
+@export var pending_events: Array = []
+
 @export_group("others")
 @export var development = {}#剧情发展情况
 @export var npc = {}#其他角色，包括伙伴，伙伴仅仅多一个追随的标签

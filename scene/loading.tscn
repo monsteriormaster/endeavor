@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://uypryal8x7o6"]
 
 [ext_resource type="Script" uid="uid://r4wqlu7hn3dl" path="res://scene/loading.gd" id="1_xm6qe"]
-[ext_resource type="Texture2D" path="res://art/title_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://dyn3hbdg17jno" path="res://art/title_bg.png" id="2_bg"]
 
 [node name="loading" type="Control" unique_id=1871407615]
 layout_mode = 3
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xm6qe")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=986897713]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

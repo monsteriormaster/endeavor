@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://2udkh5fdg8an"]
+[gd_scene format=3 uid="uid://2udkh5fdg8an"]
 
 [ext_resource type="PackedScene" uid="uid://cbxeto13xsdq1" path="res://components/scene_spot.tscn" id="1_xsxxt"]
-[ext_resource type="PackedScene" path="res://components/trigger_spot.tscn" id="2_trig"]
+[ext_resource type="PackedScene" uid="uid://djqn2vsdxni86" path="res://components/trigger_spot.tscn" id="2_trig"]
 
 [node name="FirstCity" type="Node2D" unique_id=47778736]
 
@@ -83,7 +83,6 @@ offset_right = 750.0
 offset_bottom = 250.0
 trigger_id = "群死常规的处理的调查"
 label_text = "警方线索"
-position = Vector2(630, 130)
 
 [node name="dennis_night" parent="Control/Node" unique_id=610160202 instance=ExtResource("2_trig")]
 offset_left = 940.0
@@ -92,7 +91,6 @@ offset_right = 1060.0
 offset_bottom = 740.0
 trigger_id = "调查丹尼斯"
 label_text = "调查丹尼斯"
-position = Vector2(940, 620)
 
 [node name="cottage_shed" parent="Control/Node" unique_id=610160203 instance=ExtResource("2_trig")]
 offset_left = 140.0
@@ -101,7 +99,6 @@ offset_right = 260.0
 offset_bottom = 820.0
 trigger_id = "郊外小屋"
 label_text = "城郊小屋"
-position = Vector2(140, 700)
 
 [node name="digging" parent="Control/Node" unique_id=610160204 instance=ExtResource("2_trig")]
 offset_left = 140.0
@@ -110,7 +107,6 @@ offset_right = 260.0
 offset_bottom = 660.0
 trigger_id = "郊外挖宝"
 label_text = "荒地挖掘"
-position = Vector2(140, 540)
 
 [node name="park" parent="Control/Node" unique_id=610160205 instance=ExtResource("2_trig")]
 offset_left = 1560.0
@@ -119,4 +115,3 @@ offset_right = 1680.0
 offset_bottom = 250.0
 trigger_id = "公园"
 label_text = "公园"
-position = Vector2(1560, 130)

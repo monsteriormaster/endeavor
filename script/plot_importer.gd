@@ -19,11 +19,22 @@ const TOP_ATTR_ORDER := ["int", "bod", "app", "str"]
 ##   start_index = **续播起点**（D-SV10），默认 **-1 = 从头正常播放**（不抑制任何 effect）。
 ##                 ≥0 表示「读档续播到该句」：0..start_index 的节点 effect 视为已执行。
 ##   extra_context = 触发器/异步结算注入的文本变量上下文（槽位→名字等）。
+## 返回 true = 真的起播了；false = 没播（剧情不存在 / 已有别的剧情占着对话）。
+##
+## ⚠️ 返回 false 的调用方必须**自己决定怎么办** —— 尤其「本站剧情决定后续流程」的那些
+##    （新手教程点家业那段会发护卫卡 + 落「教程完成」）：静默丢弃 = 玩家卡死在教程里。
+##    2026-11-27 起 home.gd 就是按这个返回值重排的。
+##
 ## ⚠️ 别把默认值写成 0：那样正常起播也会把第 0 句标成「effect 已执行」→ 第一句的
 ##    数值 / 标签静默丢失（探针 `debug/_plot_resume_probe.gd` 抓到过这一条）。
-func add_plot(file_path:String, plot_name:String, extra_context: Dictionary = {}, start_index: int = -1):
+func add_plot(file_path:String, plot_name:String, extra_context: Dictionary = {}, start_index: int = -1) -> bool:
 	if Player.is_dialogue_exist:
-		return
+		# 孤儿标记自愈：对话 UI 已经不在场（切场景被 OverlayRoot 清掉了，见 dialogue_ui._exit_tree）
+		# 却还写着「对话中」→ 清掉，否则此后**所有**剧情都被这道闸挡死。
+		if _dialogue_ui_alive():
+			push_warning("PlotImporter: 已有剧情在播，'%s' 这次没起播" % plot_name)
+			return false
+		Player.is_dialogue_exist = false
 	# D-SV10：先确认剧情真的存在再进对话态。剧情名写错 / 文件为空时，原实现会拿空字典
 	# 进 DialogueUI → dialogue_list[0] 越界崩；读档续播也走这条，宁可放弃续播、清掉锚点，
 	# 不可把读档带崩。
@@ -32,7 +43,7 @@ func add_plot(file_path:String, plot_name:String, extra_context: Dictionary = {}
 	if not (plot_v is Dictionary) or (plot_v as Dictionary).is_empty():
 		push_warning("PlotImporter: 剧情 '%s' 不存在于 %s，跳过播放" % [plot_name, file_path])
 		Player.plot = {}
-		return
+		return false
 	var plot: Dictionary = plot_v
 	Player.is_dialogue_exist = true
 	# 孤儿院首次判定（2026-09-26）：进入任何剧情都算玩家已经历过事件 →
@@ -47,6 +58,20 @@ func add_plot(file_path:String, plot_name:String, extra_context: Dictionary = {}
 	# start_index<0（正常起播）时锚点 index 记 0 —— 即「正停在第 0 句」。
 	_set_plot_anchor(file_path, plot_name, maxi(start_index, 0), extra_context)
 	execute_dialogue(plot, start_index)
+	return true
+
+
+## 当前活着的对话 UI（判「is_dialogue_exist 是不是孤儿标记」用）。
+## 只存弱引用式的判据：`is_instance_valid` + `is_inside_tree`，任一不成立都算已经没了。
+var _active_ui: Node = null
+
+
+## 是否有一段对话**真的还在播**。false = `Player.is_dialogue_exist` 是残留标记，可以清。
+func _dialogue_ui_alive() -> bool:
+	if _active_ui != null and is_instance_valid(_active_ui) and _active_ui.is_inside_tree():
+		return true
+	_active_ui = null
+	return false
 
 
 ## D-SV10：写入剧情位置锚点。ctx 深拷贝，避免与调用方后续改动共享引用。
@@ -129,6 +154,7 @@ func find_plot(all_plot, plot_name:String):
 func execute_dialogue(plot: Dictionary, start_index: int = -1):
 	var dialogue_scene = load(UI)
 	var dialogue_ui = dialogue_scene.instantiate()
+	_active_ui = dialogue_ui
 
 	# 交给覆盖层管理器（D-UI6）。对白挂在专用 CanvasLayer 上，不再直接塞进 root：
 	#   - 层级确定（业务覆盖层，压住地图与 HUD，但在教学层之下）

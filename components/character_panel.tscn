@@ -1,82 +1,79 @@
-[gd_scene load_steps=6 format=3 uid="uid://bmjcvgo5m2hl6"]
+[gd_scene format=3 uid="uid://bmjcvgo5m2hl6"]
 
 [ext_resource type="Script" uid="uid://dlprtox37xn81" path="res://components/character_panel.gd" id="1_main"]
-[ext_resource type="Texture2D" path="res://art/ui/character_panel_card_bg.png" id="2_bgtex"]
-[ext_resource type="Texture2D" path="res://art/card.png" id="3_cardtex"]
+[ext_resource type="Texture2D" uid="uid://c0j42wc2vdj5q" path="res://art/ui/character_panel_card_bg.png" id="2_bgtex"]
+[ext_resource type="Texture2D" uid="uid://decssxud31p1q" path="res://art/card.png" id="3_cardtex"]
 
 [sub_resource type="StyleBoxEmpty" id="SB_empty"]
+
 [sub_resource type="CanvasItemMaterial" id="CIM_premult"]
 blend_mode = 4
 
-[node name="CharacterPanel" type="PopupPanel"]
+[node name="CharacterPanel" type="PopupPanel" unique_id=1905269658]
 oversampling_override = 1.0
 initial_position = 1
 size = Vector2i(1344, 700)
 visible = true
-script = ExtResource("1_main")
 theme_override_styles/panel = SubResource("SB_empty")
+script = ExtResource("1_main")
 
-[node name="margin" type="Control" parent="."]
+[node name="margin" type="Control" parent="." unique_id=863872262]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1344.0
 offset_bottom = 700.0
 mouse_filter = 2
 
-[node name="bg" type="TextureRect" parent="margin"]
+[node name="bg" type="TextureRect" parent="margin" unique_id=1813420467]
+texture_filter = 1
+material = SubResource("CIM_premult")
 layout_mode = 0
 offset_right = 1344.0
 offset_bottom = 700.0
 mouse_filter = 2
-material = SubResource("CIM_premult")
-texture_filter = 1
 texture = ExtResource("2_bgtex")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="equipment" type="Control" parent="margin"]
-layout_mode = 0
+[node name="equipment" type="Control" parent="margin" unique_id=1182849931]
+anchors_preset = 0
 offset_right = 1344.0
 offset_bottom = 700.0
 mouse_filter = 2
 
-[node name="big" type="TextureRect" parent="margin"]
+[node name="big" type="TextureRect" parent="margin" unique_id=1088822159]
+texture_filter = 1
 layout_mode = 0
 offset_left = 230.0
 offset_top = 26.0
 offset_right = 606.0
 offset_bottom = 690.0
 mouse_filter = 2
-texture_filter = 1
 texture = ExtResource("3_cardtex")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="avatar" type="Sprite2D" parent="margin"]
+[node name="avatar" type="Sprite2D" parent="margin" unique_id=1785320320]
 
-[node name="charname" type="Label" parent="margin"]
+[node name="charname" type="Label" parent="margin" unique_id=1311628604]
 layout_mode = 0
 offset_left = 230.0
 offset_top = 78.0
 offset_right = 606.0
 offset_bottom = 126.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.180392, 0.129412, 0.0901961, 1)
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 
-[node name="description" type="Label" parent="margin"]
+[node name="description" type="Label" parent="margin" unique_id=1684567202]
 layout_mode = 0
 offset_left = 666.0
 offset_top = 380.0
 offset_right = 1272.0
 offset_bottom = 458.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.309803, 0.262745, 0.215686, 1)
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="tags" type="HBoxContainer" parent="margin"]
+[node name="tags" type="HBoxContainer" parent="margin" unique_id=1176420589]
 layout_mode = 0
 offset_left = 662.0
 offset_top = 600.0
@@ -85,7 +82,7 @@ offset_bottom = 634.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="closebutton" type="Button" parent="margin"]
+[node name="closebutton" type="Button" parent="margin" unique_id=185226996]
 layout_mode = 0
 offset_left = 1240.0
 offset_top = 62.0
@@ -93,10 +90,10 @@ offset_right = 1284.0
 offset_bottom = 106.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_override_styles/pressed = SubResource("SB_empty")
+theme_override_styles/hover = SubResource("SB_empty")
+theme_override_styles/focus = SubResource("SB_empty")
 flat = true
 metadata/btn_skin_skip = true
-theme_override_styles/hover = SubResource("SB_empty")
-theme_override_styles/pressed = SubResource("SB_empty")
-theme_override_styles/focus = SubResource("SB_empty")
 
 [connection signal="pressed" from="margin/closebutton" to="." method="_on_closebutton_pressed"]

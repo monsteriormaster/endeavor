@@ -1,21 +1,13 @@
-[gd_scene load_steps=10 format=3 uid="uid://bf13lup1rnyd2"]
+[gd_scene format=3 uid="uid://bf13lup1rnyd2"]
 
 [ext_resource type="Script" uid="uid://cjnoutgewons2" path="res://scene/selection.gd" id="1_ab2xe"]
-[ext_resource type="Texture2D" path="res://art/ui/sel_form_bg.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://art/ui/sel_desc.png" id="3_desc"]
-[ext_resource type="Texture2D" path="res://art/ui/sel_step.png" id="4_step"]
+[ext_resource type="Texture2D" uid="uid://r5gjdoje4ew" path="res://art/ui/sel_form_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://bojp1fxtcb7en" path="res://art/ui/sel_desc.png" id="3_desc"]
+[ext_resource type="Texture2D" uid="uid://p0vyqsexysvb" path="res://art/ui/sel_step.png" id="4_step"]
 
 [sub_resource type="StyleBoxEmpty" id="SbEmpty_le"]
-[sub_resource type="StyleBoxEmpty" id="SbEmpty_btn"]
 
-[sub_resource type="StyleBoxFlat" id="SB_vs_track"]
-content_margin_left = 5.0
-content_margin_right = 5.0
-bg_color = Color(0.318, 0.235, 0.102, 0.302)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
+[sub_resource type="StyleBoxEmpty" id="SbEmpty_btn"]
 
 [sub_resource type="StyleBoxFlat" id="SB_vs_grabber"]
 content_margin_left = 5.0
@@ -23,30 +15,38 @@ content_margin_right = 5.0
 bg_color = Color(0.745, 0.576, 0.259, 0.937)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
-corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_vs_track"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.318, 0.235, 0.102, 0.302)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="Theme" id="TH_sel_scroll"]
-VScrollBar/styles/scroll = SubResource("SB_vs_track")
-VScrollBar/styles/scroll_focus = SubResource("SbEmpty_btn")
+VScrollBar/styles/decrement = SubResource("SbEmpty_btn")
 VScrollBar/styles/grabber = SubResource("SB_vs_grabber")
 VScrollBar/styles/grabber_highlight = SubResource("SB_vs_grabber")
 VScrollBar/styles/grabber_pressed = SubResource("SB_vs_grabber")
 VScrollBar/styles/increment = SubResource("SbEmpty_btn")
-VScrollBar/styles/decrement = SubResource("SbEmpty_btn")
+VScrollBar/styles/scroll = SubResource("SB_vs_track")
+VScrollBar/styles/scroll_focus = SubResource("SbEmpty_btn")
 
-[node name="selection" type="Node2D"]
+[node name="selection" type="Node2D" unique_id=389244484]
 script = ExtResource("1_ab2xe")
 
-[node name="bg" type="TextureRect" parent="."]
+[node name="bg" type="TextureRect" parent="." unique_id=171328245]
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 texture = ExtResource("2_bg")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="title" type="Label" parent="."]
+[node name="title" type="Label" parent="." unique_id=981692926]
 offset_left = 150.0
 offset_top = 122.0
 offset_right = 1770.0
@@ -57,7 +57,7 @@ text = "人 物 档 案"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="name_label" type="Label" parent="."]
+[node name="name_label" type="Label" parent="." unique_id=1951881250]
 offset_left = 200.0
 offset_top = 250.0
 offset_right = 420.0
@@ -67,7 +67,7 @@ theme_override_font_sizes/font_size = 28
 text = "姓　名"
 vertical_alignment = 1
 
-[node name="LineEdit" type="LineEdit" parent="."]
+[node name="LineEdit" type="LineEdit" parent="." unique_id=588809288]
 offset_left = 200.0
 offset_top = 300.0
 offset_right = 748.0
@@ -77,16 +77,19 @@ theme_override_colors/font_placeholder_color = Color(0.352941, 0.301961, 0.24313
 theme_override_colors/caret_color = Color(0.45098, 0.333333, 0.14902, 1)
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("SbEmpty_le")
-theme_override_styles/focus = SubResource("SbEmpty_le")
 theme_override_styles/read_only = SubResource("SbEmpty_le")
+theme_override_styles/focus = SubResource("SbEmpty_le")
 placeholder_text = "请输入你的名字"
 
-[node name="attribute" type="Control" parent="."]
+[node name="attribute" type="Control" parent="." unique_id=2097379201]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="title" type="Label" parent="attribute"]
+[node name="title" type="Label" parent="attribute" unique_id=1697714361]
+layout_mode = 0
 offset_left = 200.0
 offset_top = 424.0
 offset_right = 420.0
@@ -96,7 +99,8 @@ theme_override_font_sizes/font_size = 28
 text = "属　性"
 vertical_alignment = 1
 
-[node name="Label" type="Label" parent="attribute"]
+[node name="Label" type="Label" parent="attribute" unique_id=270012560]
+layout_mode = 0
 offset_left = 548.0
 offset_top = 424.0
 offset_right = 748.0
@@ -107,12 +111,14 @@ text = "可分配属性点 20"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="attribute" type="Control" parent="attribute"]
+[node name="attribute" type="Control" parent="attribute" unique_id=371560041]
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="int" type="Label" parent="attribute/attribute"]
+[node name="int" type="Label" parent="attribute/attribute" unique_id=891764352]
+layout_mode = 0
 offset_left = 200.0
 offset_top = 512.0
 offset_right = 300.0
@@ -122,7 +128,8 @@ theme_override_font_sizes/font_size = 25
 text = "智力"
 vertical_alignment = 1
 
-[node name="app" type="Label" parent="attribute/attribute"]
+[node name="app" type="Label" parent="attribute/attribute" unique_id=1842852460]
+layout_mode = 0
 offset_left = 200.0
 offset_top = 604.0
 offset_right = 300.0
@@ -132,7 +139,8 @@ theme_override_font_sizes/font_size = 25
 text = "魅力"
 vertical_alignment = 1
 
-[node name="str" type="Label" parent="attribute/attribute"]
+[node name="str" type="Label" parent="attribute/attribute" unique_id=800816190]
+layout_mode = 0
 offset_left = 200.0
 offset_top = 696.0
 offset_right = 300.0
@@ -142,7 +150,8 @@ theme_override_font_sizes/font_size = 25
 text = "力量"
 vertical_alignment = 1
 
-[node name="bod" type="Label" parent="attribute/attribute"]
+[node name="bod" type="Label" parent="attribute/attribute" unique_id=1313050404]
+layout_mode = 0
 offset_left = 200.0
 offset_top = 788.0
 offset_right = 300.0
@@ -152,12 +161,14 @@ theme_override_font_sizes/font_size = 25
 text = "体魄"
 vertical_alignment = 1
 
-[node name="value" type="Control" parent="attribute"]
+[node name="value" type="Control" parent="attribute" unique_id=1196592891]
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="int" type="Label" parent="attribute/value"]
+[node name="int" type="Label" parent="attribute/value" unique_id=1311952540]
+layout_mode = 0
 offset_left = 488.0
 offset_top = 506.0
 offset_right = 568.0
@@ -168,7 +179,8 @@ text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="app" type="Label" parent="attribute/value"]
+[node name="app" type="Label" parent="attribute/value" unique_id=1555263757]
+layout_mode = 0
 offset_left = 488.0
 offset_top = 598.0
 offset_right = 568.0
@@ -179,7 +191,8 @@ text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="str" type="Label" parent="attribute/value"]
+[node name="str" type="Label" parent="attribute/value" unique_id=341856507]
+layout_mode = 0
 offset_left = 488.0
 offset_top = 690.0
 offset_right = 568.0
@@ -190,7 +203,8 @@ text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="bod" type="Label" parent="attribute/value"]
+[node name="bod" type="Label" parent="attribute/value" unique_id=1172340346]
+layout_mode = 0
 offset_left = 488.0
 offset_top = 782.0
 offset_right = 568.0
@@ -201,12 +215,14 @@ text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="preview" type="Control" parent="attribute"]
+[node name="preview" type="Control" parent="attribute" unique_id=556461644]
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="int" type="Label" parent="attribute/preview"]
+[node name="int" type="Label" parent="attribute/preview" unique_id=1125915306]
+layout_mode = 0
 offset_left = 652.0
 offset_top = 512.0
 offset_right = 748.0
@@ -215,7 +231,8 @@ theme_override_colors/font_color = Color(0.521569, 0.309804, 0.043137, 1)
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
 
-[node name="app" type="Label" parent="attribute/preview"]
+[node name="app" type="Label" parent="attribute/preview" unique_id=768003596]
+layout_mode = 0
 offset_left = 652.0
 offset_top = 604.0
 offset_right = 748.0
@@ -224,7 +241,8 @@ theme_override_colors/font_color = Color(0.521569, 0.309804, 0.043137, 1)
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
 
-[node name="str" type="Label" parent="attribute/preview"]
+[node name="str" type="Label" parent="attribute/preview" unique_id=1528592857]
+layout_mode = 0
 offset_left = 652.0
 offset_top = 696.0
 offset_right = 748.0
@@ -233,7 +251,8 @@ theme_override_colors/font_color = Color(0.521569, 0.309804, 0.043137, 1)
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
 
-[node name="bod" type="Label" parent="attribute/preview"]
+[node name="bod" type="Label" parent="attribute/preview" unique_id=209627521]
+layout_mode = 0
 offset_left = 652.0
 offset_top = 788.0
 offset_right = 748.0
@@ -242,8 +261,9 @@ theme_override_colors/font_color = Color(0.521569, 0.309804, 0.043137, 1)
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
 
-[node name="clamp_hint" type="Label" parent="attribute"]
+[node name="clamp_hint" type="Label" parent="attribute" unique_id=844624099]
 visible = false
+layout_mode = 0
 offset_left = 200.0
 offset_top = 838.0
 offset_right = 748.0
@@ -253,12 +273,14 @@ theme_override_font_sizes/font_size = 16
 text = "→ 为天赋加成与上下限约束后的最终值"
 vertical_alignment = 1
 
-[node name="minusbox" type="Control" parent="attribute"]
+[node name="minusbox" type="Control" parent="attribute" unique_id=2131375176]
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="int" type="Button" parent="attribute/minusbox"]
+[node name="int" type="Button" parent="attribute/minusbox" unique_id=652865177]
+layout_mode = 0
 offset_left = 424.0
 offset_top = 509.0
 offset_right = 466.0
@@ -267,24 +289,25 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "−"
 
-[node name="frame" type="TextureRect" parent="attribute/minusbox/int"]
+[node name="frame" type="TextureRect" parent="attribute/minusbox/int" unique_id=415123201]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="app" type="Button" parent="attribute/minusbox"]
+[node name="app" type="Button" parent="attribute/minusbox" unique_id=340759472]
+layout_mode = 0
 offset_left = 424.0
 offset_top = 601.0
 offset_right = 466.0
@@ -293,24 +316,25 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "−"
 
-[node name="frame" type="TextureRect" parent="attribute/minusbox/app"]
+[node name="frame" type="TextureRect" parent="attribute/minusbox/app" unique_id=916996563]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="str" type="Button" parent="attribute/minusbox"]
+[node name="str" type="Button" parent="attribute/minusbox" unique_id=182036461]
+layout_mode = 0
 offset_left = 424.0
 offset_top = 693.0
 offset_right = 466.0
@@ -319,24 +343,25 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "−"
 
-[node name="frame" type="TextureRect" parent="attribute/minusbox/str"]
+[node name="frame" type="TextureRect" parent="attribute/minusbox/str" unique_id=360913408]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="bod" type="Button" parent="attribute/minusbox"]
+[node name="bod" type="Button" parent="attribute/minusbox" unique_id=224330806]
+layout_mode = 0
 offset_left = 424.0
 offset_top = 785.0
 offset_right = 466.0
@@ -345,29 +370,31 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "−"
 
-[node name="frame" type="TextureRect" parent="attribute/minusbox/bod"]
+[node name="frame" type="TextureRect" parent="attribute/minusbox/bod" unique_id=772088316]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="addbox" type="Control" parent="attribute"]
+[node name="addbox" type="Control" parent="attribute" unique_id=438505633]
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="int" type="Button" parent="attribute/addbox"]
+[node name="int" type="Button" parent="attribute/addbox" unique_id=758598982]
+layout_mode = 0
 offset_left = 590.0
 offset_top = 509.0
 offset_right = 632.0
@@ -376,24 +403,25 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "+"
 
-[node name="frame" type="TextureRect" parent="attribute/addbox/int"]
+[node name="frame" type="TextureRect" parent="attribute/addbox/int" unique_id=511723335]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="app" type="Button" parent="attribute/addbox"]
+[node name="app" type="Button" parent="attribute/addbox" unique_id=766128869]
+layout_mode = 0
 offset_left = 590.0
 offset_top = 601.0
 offset_right = 632.0
@@ -402,24 +430,25 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "+"
 
-[node name="frame" type="TextureRect" parent="attribute/addbox/app"]
+[node name="frame" type="TextureRect" parent="attribute/addbox/app" unique_id=1708505460]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="str" type="Button" parent="attribute/addbox"]
+[node name="str" type="Button" parent="attribute/addbox" unique_id=1583102829]
+layout_mode = 0
 offset_left = 590.0
 offset_top = 693.0
 offset_right = 632.0
@@ -428,24 +457,25 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "+"
 
-[node name="frame" type="TextureRect" parent="attribute/addbox/str"]
+[node name="frame" type="TextureRect" parent="attribute/addbox/str" unique_id=2006863971]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="bod" type="Button" parent="attribute/addbox"]
+[node name="bod" type="Button" parent="attribute/addbox" unique_id=670301576]
+layout_mode = 0
 offset_left = 590.0
 offset_top = 785.0
 offset_right = 632.0
@@ -454,29 +484,32 @@ theme_override_colors/font_color = Color(0.180392, 0.141176, 0.094118, 1)
 theme_override_colors/font_disabled_color = Color(0.552941, 0.501961, 0.447059, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("SbEmpty_btn")
-theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/pressed = SubResource("SbEmpty_btn")
+theme_override_styles/hover = SubResource("SbEmpty_btn")
 theme_override_styles/disabled = SubResource("SbEmpty_btn")
 theme_override_styles/focus = SubResource("SbEmpty_btn")
 text = "+"
 
-[node name="frame" type="TextureRect" parent="attribute/addbox/bod"]
+[node name="frame" type="TextureRect" parent="attribute/addbox/bod" unique_id=712798522]
+show_behind_parent = true
+layout_mode = 0
 offset_left = -4.0
 offset_top = -4.0
 offset_right = 46.0
 offset_bottom = 46.0
 mouse_filter = 2
 texture = ExtResource("4_step")
-show_behind_parent = true
 expand_mode = 1
-stretch_mode = 0
 
-[node name="gift_container" type="Control" parent="."]
+[node name="gift_container" type="Control" parent="." unique_id=1170926412]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="title" type="Label" parent="gift_container"]
+[node name="title" type="Label" parent="gift_container" unique_id=1216347871]
+layout_mode = 0
 offset_left = 800.0
 offset_top = 250.0
 offset_right = 1020.0
@@ -486,7 +519,8 @@ theme_override_font_sizes/font_size = 28
 text = "天　赋"
 vertical_alignment = 1
 
-[node name="Label" type="Label" parent="gift_container"]
+[node name="Label" type="Label" parent="gift_container" unique_id=63815314]
+layout_mode = 0
 offset_left = 1104.0
 offset_top = 250.0
 offset_right = 1302.0
@@ -497,26 +531,28 @@ text = "剩余天赋点 60"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="passby" type="Control" parent="gift_container"]
+[node name="passby" type="Control" parent="gift_container" unique_id=2064918031]
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="gift_scroll" type="ScrollContainer" parent="gift_container/passby"]
+[node name="gift_scroll" type="ScrollContainer" parent="gift_container/passby" unique_id=2066233723]
+layout_mode = 0
 offset_left = 800.0
 offset_top = 348.0
 offset_right = 1316.0
 offset_bottom = 744.0
 theme = SubResource("TH_sel_scroll")
 horizontal_scroll_mode = 0
-vertical_scroll_mode = 1
 
-[node name="selection_area" type="GridContainer" parent="gift_container/passby/gift_scroll"]
+[node name="selection_area" type="GridContainer" parent="gift_container/passby/gift_scroll" unique_id=772884188]
+layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 10
 columns = 2
 
-[node name="desc_title" type="Label" parent="."]
+[node name="desc_title" type="Label" parent="." unique_id=1832723723]
 offset_left = 1340.0
 offset_top = 250.0
 offset_right = 1560.0
@@ -526,7 +562,7 @@ theme_override_font_sizes/font_size = 28
 text = "说　明"
 vertical_alignment = 1
 
-[node name="desc_bg" type="TextureRect" parent="."]
+[node name="desc_bg" type="TextureRect" parent="." unique_id=1731466080]
 offset_left = 1332.0
 offset_top = 340.0
 offset_right = 1728.0
@@ -534,9 +570,8 @@ offset_bottom = 888.0
 mouse_filter = 2
 texture = ExtResource("3_desc")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="description_area" type="RichTextLabel" parent="."]
+[node name="description_area" type="RichTextLabel" parent="." unique_id=1875784656]
 offset_left = 1388.0
 offset_top = 396.0
 offset_right = 1672.0
@@ -545,10 +580,8 @@ theme = SubResource("TH_sel_scroll")
 theme_override_colors/default_color = Color(0.262745, 0.215686, 0.164706, 1)
 theme_override_font_sizes/normal_font_size = 19
 bbcode_enabled = true
-scroll_active = true
-autowrap_mode = 3
 
-[node name="pre" type="Button" parent="."]
+[node name="pre" type="Button" parent="." unique_id=1003348015]
 offset_left = 800.0
 offset_top = 906.0
 offset_right = 940.0
@@ -556,7 +589,7 @@ offset_bottom = 964.0
 theme_override_font_sizes/font_size = 24
 text = "返回"
 
-[node name="next" type="Button" parent="."]
+[node name="next" type="Button" parent="." unique_id=1822165673]
 offset_left = 980.0
 offset_top = 906.0
 offset_right = 1120.0
@@ -565,5 +598,5 @@ theme_override_font_sizes/font_size = 24
 text = "下一步"
 
 [connection signal="text_changed" from="LineEdit" to="." method="_on_line_edit_text_changed"]
-[connection signal="pressed" from="next" to="." method="_on_next_pressed"]
 [connection signal="pressed" from="pre" to="." method="_on_pre_pressed"]
+[connection signal="pressed" from="next" to="." method="_on_next_pressed"]

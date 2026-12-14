@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://dvedkkh6b5mm3"]
+[gd_scene format=3 uid="uid://dvedkkh6b5mm3"]
 
 [ext_resource type="Script" uid="uid://qbbkura4hxwa" path="res://components/trigger_popup.gd" id="1_tp"]
-[ext_resource type="Texture2D" path="res://art/ui/trig_panel.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://blfr7qjqv30xl" path="res://art/ui/trig_panel.png" id="2_bg"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bg"]
 
@@ -35,7 +35,7 @@ texture = ExtResource("2_bg")
 expand_mode = 1
 
 [node name="TitleBar" type="Control" parent="Panel" unique_id=985902166]
-layout_mode = 0
+anchors_preset = 0
 offset_left = 72.0
 offset_top = 44.0
 offset_right = 492.0
